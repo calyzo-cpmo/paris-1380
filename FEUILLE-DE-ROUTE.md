@@ -17,12 +17,13 @@ fusionné dans `main` le 27 novembre 2026 (pull request n° 25) : le site en lig
 
 **Repris le 28 novembre 2026**, sur une remarque d'usage — « certaines périodes n'ont pas de piétons, il faut que ça
 vive » : les six maquettes ont été contrôlées une à une, et les passants étendus à **toute la carte** là où ils
-manquaient (1889, 1900, 1789, Lutèce). Voir le point 6.
+manquaient (1889, 1900, 1789, Lutèce). C'est fait, et fusionné dans `main` le jour même (pull request n° 26) : le site
+en ligne le reçoit. Voir le point 6.
 
 ## Où on en est et la suite (28 novembre 2026)
 
-**Le lot du 28 novembre** (branche `claude/quirky-cannon-dyrmo7`, pull request n° 26, en brouillon) — les passants
-dans toutes les maquettes :
+**Le lot du 28 novembre, fusionné dans `main` le jour même (pull request n° 26)** — les passants dans toutes les
+maquettes :
 - **le contrôle** : une grille de points sur toute la carte de chaque maquette, la vue rapprochée à chacun, et le compte
   des passants que la foule y pose. Paris 1380 et Paris 1937 étaient peuplés partout. En **1889** et en **1900**, neuf
   quartiers bâtis sur dix étaient vides : les passants n'existaient que dans le quartier de l'Exposition (2,6 km de
@@ -66,8 +67,9 @@ jardins du Cours-la-Reine, la rive droite et la rue de Paris, le Vieux Paris, le
 Debilly, l'Esplanade des Invalides, les colonies du Trocadéro, le palais de l'Optique, le Globe céleste, le trottoir
 roulant et les entrées du métro. Un curseur montre le montage de l'Exposition, du 1er janvier 1897 au 19 juillet 1900.
 Le déploiement Docker (`Dockerfile`, `DEPLOIEMENT.md`) sert les six maquettes, `1937.html` compris (il manquait
-jusqu'au 24 novembre). Tout cela est fusionné dans `main` (pull requests n° 24, le 24 novembre 2026, et n° 25, le
-27 novembre) et en ligne : rien n'attend plus sur une branche.
+jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue. Tout cela
+est fusionné dans `main` (pull requests n° 24, le 24 novembre 2026, n° 25, le 27 novembre, et n° 26, le 28 novembre)
+et en ligne : rien n'attend plus sur une branche.
 
 **Ce qui a été fait, maquette par maquette, et ce qui reste ouvert**
 1. **Paris 1900, finitions** — *faites le 22 novembre*, sauf la dernière :
@@ -318,9 +320,9 @@ jusqu'au 24 novembre). Tout cela est fusionné dans `main` (pull requests n° 24
      le travail ».
 
 **Pour reprendre le travail** (notes techniques)
-- *État au 28 novembre 2026* : le lot des passants est commité et poussé sur `claude/quirky-cannon-dyrmo7` (pull
-  request n° 26, en brouillon : à fusionner dans `main` pour que le site en ligne le reçoive). Vérifié en local sur
-  la version finale : `npm test` — toits : 1, Paris 1380 : 117, Paris 1789 : 58, Lutèce : 42, Paris 1889 : 58, Paris
+- *État au 28 novembre 2026* : le lot des passants est fusionné dans `main` (pull request n° 26, fusion demandée le
+  28 novembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la pull
+  request. Vérifié en local sur la version finale : `npm test` — toits : 1, Paris 1380 : 117, Paris 1789 : 58, Lutèce : 42, Paris 1889 : 58, Paris
   1900 : 71, Paris 1937 : 57, accueil : 21, aucun échec ; `npm run passants` — aucun point bâti sans passants, dans
   aucune des six maquettes. Lancées toutes ensemble sur un poste de quatre cœurs, les sept suites font dépasser à la
   suite « accueil » un délai de dix secondes : la relancer seule (l'intégration continue les lance sur des machines
