@@ -21,13 +21,14 @@ manquaient (1889, 1900, 1789, Lutèce). C'est fait, et fusionné dans `main` le 
 en ligne le reçoit. Voir le point 6.
 
 **Repris le 21 décembre 2026**, sur deux demandes : « fais vivre aussi la vue d'ensemble », et une question —
-comment améliorer le graphisme des piétons, des véhicules et des animaux. La première est faite (point 7) ; la seconde
-attend une décision (voir « Ce qui reste ouvert », graphisme).
+comment améliorer le graphisme des piétons, des véhicules et des animaux. La première est faite (point 7) et fusionnée
+dans `main` le jour même (pull request n° 27) : le site en ligne la reçoit ; la seconde attend une décision (voir « Ce
+qui reste ouvert », graphisme).
 
 ## Où on en est et la suite (21 décembre 2026)
 
-**Le lot du 21 décembre** (branche `claude/quirky-cannon-dyrmo7`, pull request n° 27, en brouillon) — la vue
-d'ensemble vivante, dans les six maquettes :
+**Le lot du 21 décembre, fusionné dans `main` le jour même (pull request n° 27)** — la vue d'ensemble vivante, dans
+les six maquettes :
 - **le constat** : à plus de 1 500 m, la foule articulée est retirée (un passant y ferait moins d'un point d'écran) ;
   toutes les maquettes s'ouvrent plus haut que cela, et la vitrine de l'accueil aussi : rien n'y bougeait, hors les
   trains et les bateaux de 1889 à 1937 ;
@@ -85,9 +86,10 @@ jardins du Cours-la-Reine, la rive droite et la rue de Paris, le Vieux Paris, le
 Debilly, l'Esplanade des Invalides, les colonies du Trocadéro, le palais de l'Optique, le Globe céleste, le trottoir
 roulant et les entrées du métro. Un curseur montre le montage de l'Exposition, du 1er janvier 1897 au 19 juillet 1900.
 Le déploiement Docker (`Dockerfile`, `DEPLOIEMENT.md`) sert les six maquettes, `1937.html` compris (il manquait
-jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue. Tout cela
-est fusionné dans `main` (pull requests n° 24, le 24 novembre 2026, n° 25, le 27 novembre, et n° 26, le 28 novembre)
-et en ligne : rien n'attend plus sur une branche.
+jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue, et la vue
+d'ensemble vit : fourmillement des rues, fumées, bateaux. Tout cela est fusionné dans `main` (pull requests n° 24, le
+24 novembre 2026, n° 25, le 27 novembre, n° 26, le 28 novembre, et n° 27, le 21 décembre) et en ligne : rien n'attend
+plus sur une branche.
 
 **Ce qui a été fait, maquette par maquette, et ce qui reste ouvert**
 1. **Paris 1900, finitions** — *faites le 22 novembre*, sauf la dernière :
@@ -364,8 +366,12 @@ et en ligne : rien n'attend plus sur une branche.
   (`loin`), teinte `gris` (0,24 pour le charbon de 1889 à 1937, 0,56 ailleurs) et `opacite`. Par maquette : `pas`
   (mètres de voie par point), `max`, part des `vehicules`, vitesses. État lisible dans la page : `app.loin.etat()`.
   Une maquette nouvelle : donner `lointain(app)` → `{ voies, fumees, … }` à son monde, et `barques` si elle a un fleuve.
-- *État au 21 décembre 2026* : le lot « vue d'ensemble » est commité et poussé sur `claude/quirky-cannon-dyrmo7`
-  (pull request n° 27, en brouillon : à fusionner dans `main` pour que le site en ligne le reçoive). Vérifié en local
+- *État au 21 décembre 2026* : le lot « vue d'ensemble » est fusionné dans `main` (pull request n° 27, fusion
+  demandée le 21 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la
+  pull request ; l'une d'elles (Lutèce) a d'abord échoué avant tout test, à l'installation du navigateur, sur un
+  dépôt de paquets Microsoft de la machine de GitHub qui répondait « 403 », et a réussi à la relance : cela peut se
+  reproduire au hasard (remède possible, non appliqué : retirer cette source apt avant l'installation, dans
+  `.github/workflows/tests.yml`). Vérifié en local
   sur la version finale : toits : 1, Paris 1380 : 118, Paris 1789 : 60, Lutèce : 44, Paris 1889 : 59, Paris 1900 : 72,
   Paris 1937 : 58, accueil : 21 ; aucun échec — les six suites de maquette lancées ensemble, la suite « accueil »
   seule ensuite (lancée avec les autres, elle dépasse un délai). Toutes les suites ignorent désormais
