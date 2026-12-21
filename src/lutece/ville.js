@@ -7,7 +7,8 @@ import { makeMaterialsLutece } from './textures.js';
 import { batirMonuments } from './monuments.js';
 import { dansVille } from './sol.js';
 import { CADRE, COEUR, bois, SEUIL_BOIS } from './plan.js';
-import { distPolyline } from '../geom.js';
+import { distPolyline, mulberry32 } from '../geom.js';
+import { cordes } from '../lointain.js';
 
 const ENDUITS = [0xf3ecd9, 0xe9dcc0, 0xeee2c8, 0xe3cfa6, 0xdcc096, 0xe8cdb4, 0xf5f0e4, 0xe0cba4, 0xead9b8, 0xd8b890].map(hex);
 const TUILES = [rgb(186, 112, 82), rgb(172, 104, 78), rgb(196, 124, 92), rgb(160, 98, 76), rgb(180, 118, 94), rgb(200, 134, 100), rgb(168, 110, 88)];
@@ -23,6 +24,16 @@ function portique(app, B, l, toit) {
   // le versant regarde la rue et le ciel : l'ordre des points suit le sens de la façade ; dessous, le voligeage, vu du trottoir
   if ((e1[1] - e0[1]) * (a[0] - e0[0]) - (e1[0] - e0[0]) * (a[1] - e0[1]) >= 0) { br.quad(e0[0], yb, e0[1], e1[0], yb, e1[1], b[0], yh, b[1], a[0], yh, a[1], 0, 0, L * 0.33, 1, toit, 0.9, 1); bp.quad(e1[0], yb - 0.05, e1[1], e0[0], yb - 0.05, e0[1], a[0], yh - 0.05, a[1], b[0], yh - 0.05, b[1], 0, 0, 1, 1, SOUS_TOIT, 1, 0.8); }
   else { br.quad(e1[0], yb, e1[1], e0[0], yb, e0[1], a[0], yh, a[1], b[0], yh, b[1], L * 0.33, 0, 0, 1, toit, 0.9, 1); bp.quad(e0[0], yb - 0.05, e0[1], e1[0], yb - 0.05, e1[1], b[0], yh - 0.05, b[1], a[0], yh - 0.05, a[1], 0, 0, 1, 1, SOUS_TOIT, 1, 0.8); }
+}
+
+// La vie vue de loin (src/lointain.js) : les allées et venues le long des voies, la fumée d'un foyer sur sept et celle
+// des thermes, où l'on chauffe les bains.
+export function lointain(app) {
+  const T = app.terrain, P = app.plan250, voies = [], fumees = [], r = mulberry32(250);
+  for (const l of P.voies) if (l.length > 1) cordes(l, l === P.cardo ? 3.6 : 2.8, voies);
+  for (const l of P.lots) if (r() < 0.14) fumees.push(l.x, T.height(l.x, l.z) + l.etages * 3.1 + 2.2, l.z, 1);
+  for (const k of ['thermesN', 'thermesE']) { const f = P.am[k] && P.am[k].f; if (f) fumees.push(f.cx, T.height(f.cx, f.cz) + 13, f.cz, 3); }
+  return { voies, fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.07, pas: app.mobile ? 40 : 16 };
 }
 
 export async function construire(app, step) {

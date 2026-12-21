@@ -10,6 +10,8 @@ import { buildTrees, buildBoats, buildSmallThings, buildSmoke, buildMillSails, b
 import { buildMarkets, buildYards, buildChantiers, buildFigurants, buildCountry } from './props.js';
 import { People } from './people.js';
 import { buildMovingBoats, buildFlags, buildWheels, buildBirds } from './life.js';
+import { vieLointaine, voiesDeLaTrame } from './lointain.js';
+import { FRAME } from './data.js';
 import { Certainty } from './certainty.js';
 
 export async function buildCity(app, step) {
@@ -70,6 +72,10 @@ export async function buildCity(app, step) {
   people.addStatics(app.figurants);
   app.people = people;
   const boats = buildMovingBoats(app, people), flags = buildFlags(app), wheels = buildWheels(app), birds = buildBirds(app);
+  // la vie vue de loin (src/lointain.js) : les rues sont lues dans la trame des passants, où n'est rue que ce qui fait
+  // moins de seize mètres de large ; les fumées prennent le relais de celles des cheminées, qui s'effacent avec la distance
+  { const fumees = []; for (let i = 0; i + 2 < app.chimneys.length; i += 6) fumees.push(app.chimneys[i], app.chimneys[i + 1], app.chimneys[i + 2], 1);
+    app.loin = vieLointaine(app, { voies: voiesDeLaTrame((x, z) => people.nav(x, z), FRAME, app.mobile ? 2200 : 6500), n: app.mobile ? 3500 : 11000, vehicules: 0.06, fumees, pres: 650, loin: 1700, sol: (x, z) => people.groundY(x, z) }); }
   app.log(`${people.total} passants possibles, ${boats.count} bateaux en route, ${app.flags.length} bannières`);
   app.interiors = new Interiors(app);
   app.on('frame', (dt) => {
@@ -78,6 +84,7 @@ export async function buildCity(app, step) {
     for (const s of sails) s.rotation.z += dt * 0.55;
     for (const w of wheels) w.rotation.x += dt * 0.9;
     people.update(dt);
+    app.loin.update(dt); if (app.loin.fourmis) app.loin.fourmis.points.visible = !(app.epochU && app.epochU.uEpochOn.value > 0);      // sous le calque d'une autre date, les rues ne sont plus celles-là
     boats.update(dt, app.time);
     if (flags) flags.uniforms.uTime.value = app.time;
     birds.uniforms.uTime.value = app.time;

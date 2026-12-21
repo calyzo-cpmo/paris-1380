@@ -195,6 +195,18 @@ const pj = await page.evaluate(() => { const a = window.__app, T = a.terrain, P 
     return o; };
   return voir(-1048, 699, 330); });
 check('passants, au jardin du Luxembourg : des promeneurs dans les allées, ailleurs sur les trottoirs ; ni dans les bâtiments, ni dans l’eau', pj.n > 300 && pj.jardin > 100 && pj.bati === 0 && pj.eau === 0 && pj.horsVoie === 0 && pj.dansTrame === 0, JSON.stringify(pj));
+const vl = await page.evaluate(() => { const a = window.__app;
+  const L = a.loin, F = L.fourmis, T = a.terrain, G = F.points.geometry.attributes, o = L.etat(), g0 = { ...a.rig.goal };
+  // un échantillon de points : les deux bouts de leur trajet sont dans la rue — ni dans un bâtiment, ni dans l'eau (hors des ponts)
+  let n = 0, bati = 0, eau = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { const x = A.getX(i), z = A.getZ(i); n++; if (a.footAt(x, z)) bati++; if (T.wetAt(x, z) > 0.6 && !a.deck.has(a.deckKey(x, z))) eau++; }
+  const voir = (dist, h) => { a.setHour(h); a.rig.goal = { ...g0, dist }; a.rig.cur = { ...a.rig.goal }; const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+    return { dt: +(F.uniforms.uT.value - t0).toFixed(2), part: +F.uniforms.uPart.value.toFixed(2), phares: F.uniforms.uPhares.value, fumee: +L.panaches.uniforms.uOpacite.value.toFixed(2), min: +F.uniforms.uMin.value.toFixed(1) }; };
+  const pres = voir(300, 10.5), loin = voir(3000, 10.5), nuit = voir(3000, 23); a.setHour(10.5);
+  const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
+  a.rig.goal = g0; a.rig.cur = { ...g0 }; for (let i = 0; i < 4; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+  return r; });
+check('la vie vue de loin : plus de cent mille points le long des rues de tout Paris — piétons sur les trottoirs, automobiles sur la chaussée — et sur les terrains de l’Exposition, des fumées ; ni dans les bâtiments ni dans l’eau ; la nuit, on ne voit plus que les phares',
+  vl.points > 90000 && vl.km > 1000 && vl.fumees > 1500 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2 && vl.nuit.phares === 1 && vl.loin.phares === 0, JSON.stringify(vl));
 check('circulation, la nuit : les phares s’allument et la circulation se raréfie ; le jour, ils s’éteignent', ci.nuit.phares === 5 && ci.jour.phares === 0 && ci.nuit.veut < 0.5 * ci.jour.veut, JSON.stringify([ci.nuit, ci.jour]));
 
 // ---------- silhouettes des monuments

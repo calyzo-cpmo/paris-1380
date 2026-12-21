@@ -204,6 +204,20 @@ check('passants, hors du quartier de l’Exposition (place de l’Opéra, Bellev
   [pp.opera, pp.belleville].every((o) => o.n > 300 && o.dansTrame === 0 && o.bati === 0 && o.eau === 0 && o.horsVoie === 0 && o.marche > 0.6 * o.n && o.attelages > 5), JSON.stringify([pp.opera, pp.belleville]));
 check('passants : ils franchissent le Pont-Neuf ; au jardin des Tuileries, des promeneurs, mais ni cavaliers ni voitures', pp.pontNeuf.n > 300 && pp.pontNeuf.pont > 3 && pp.pontNeuf.eau === 0 && pp.pontNeuf.bati === 0 && pp.tuileries.jardin > 100 && pp.tuileries.attelesAuJardin === 0 && pp.tuileries.attelages > 3 && pp.tuileries.eau === 0, JSON.stringify([pp.pontNeuf, pp.tuileries]));
 
+// ---------- la vie vue de loin : le fourmillement des rues et les fumées, quand un passant ne fait plus un point d'écran (src/lointain.js)
+const vl = await page.evaluate(() => { const a = window.__app;
+  const L = a.loin, F = L.fourmis, T = a.terrain, G = F.points.geometry.attributes, o = L.etat(), g0 = { ...a.rig.goal };
+  // un échantillon de points : les deux bouts de leur trajet sont dans la rue — ni dans un bâtiment, ni dans l'eau (hors des ponts)
+  let n = 0, bati = 0, eau = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { const x = A.getX(i), z = A.getZ(i); n++; if (a.footAt(x, z)) bati++; if (T.wetAt(x, z) > 0.6 && !a.deck.has(a.deckKey(x, z))) eau++; }
+  const voir = (dist, h) => { a.setHour(h); a.rig.goal = { ...g0, dist }; a.rig.cur = { ...a.rig.goal }; const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+    return { dt: +(F.uniforms.uT.value - t0).toFixed(2), part: +F.uniforms.uPart.value.toFixed(2), phares: F.uniforms.uPhares.value, fumee: +L.panaches.uniforms.uOpacite.value.toFixed(2), min: +F.uniforms.uMin.value.toFixed(1) }; };
+  const pres = voir(300, 10.5), loin = voir(3000, 10.5), nuit = voir(3000, 23); a.setHour(10.5);
+  const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
+  a.setView([0, 4000, 4000], [0, 0, 0]); a.rig.cur = { ...a.rig.goal }; a.rig.update(0);
+  return r; });
+check('la vie vue de loin : plus de cent mille points vont et viennent le long des rues de tout Paris et sur les esplanades de l’Exposition, des fumées montent des toits ; ni dans les bâtiments ni dans l’eau ; le temps s’accélère avec la hauteur de vue, la nuit vide les rues',
+  vl.points > 90000 && vl.km > 1000 && vl.fumees > 1500 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2 && vl.nuit.phares === 0, JSON.stringify(vl));
+
 
 // ---------- calque « origine du bâti »
 const ca = await page.evaluate(() => { const a = window.__app, b = document.getElementById('btn-calque'), S = a.statuts, $ = (id) => document.getElementById(id);

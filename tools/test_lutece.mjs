@@ -11,7 +11,8 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--use
 const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(120000);
 const errors = [];
-const watch = (p) => { p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 300)); }); p.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600))); };
+// (le rendu logiciel signale par un avertissement chaque lecture de l'image par le test : il est ignoré, comme dans les suites de 1889 à 1937)
+const watch = (p) => { p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) errors.push(m.type() + ': ' + m.text().slice(0, 300)); }); p.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600))); };
 watch(page);
 const URL = 'file://' + join(root, 'dist/lutece.html');
 await page.goto(URL + '#shot');
@@ -126,6 +127,21 @@ const hb = await page.evaluate(() => { const a = window.__app, T = a.terrain, P 
     return o; };
   return { forum: voir(a.monuments.Forum.x, a.monuments.Forum.z, 250), nord: voir(150, -1500, 250), rues: +P.rues.toFixed(3), chemins: +P.chemins.toFixed(3), etendue: !!P.etendue }; });
 check('habitants : la foule au forum ; sur la voie du nord, au-delà de la ville, quelques voyageurs, sur la chaussée, ni dans l’eau ni dans les maisons', hb.etendue && hb.forum.n > 150 && hb.forum.bati === 0 && hb.forum.horsVoie === 0 && hb.nord.n >= 3 && hb.nord.n < 80 && hb.nord.chemin === hb.nord.n && hb.nord.bati === 0 && hb.nord.eau === 0 && hb.rues === 0 && hb.chemins > 0.005, JSON.stringify(hb));
+const vl = await page.evaluate(() => { const a = window.__app;
+  const L = a.loin, F = L.fourmis, T = a.terrain, G = F.points.geometry.attributes, o = L.etat(), g0 = { ...a.rig.goal };
+  // un échantillon de points : les deux bouts de leur trajet sont dans la rue — ni dans un bâtiment, ni dans l'eau (hors des ponts)
+  let n = 0, bati = 0, eau = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { const x = A.getX(i), z = A.getZ(i); n++; if (a.footAt(x, z)) bati++; if (T.wetAt(x, z) > 0.6 && !a.deck.has(a.deckKey(x, z))) eau++; }
+  const voir = (dist, h) => { a.setHour(h); a.rig.goal = { ...g0, dist }; a.rig.cur = { ...a.rig.goal }; const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+    return { dt: +(F.uniforms.uT.value - t0).toFixed(2), part: +F.uniforms.uPart.value.toFixed(2), phares: F.uniforms.uPhares.value, fumee: +L.panaches.uniforms.uOpacite.value.toFixed(2), min: +F.uniforms.uMin.value.toFixed(1) }; };
+  const pres = voir(300, 10.5), loin = voir(3000, 10.5), nuit = voir(3000, 23); a.setHour(10.5);
+  const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
+  a.rig.goal = g0; a.rig.cur = { ...g0 }; for (let i = 0; i < 4; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+  return r; });
+check('la vie vue de loin : des points vont et viennent le long des voies et sur le forum, la fumée des foyers et des thermes ; ni dans les maisons ni dans l’eau ; le temps s’accélère avec la hauteur de vue, la nuit vide les rues',
+  vl.points > 1500 && vl.km > 25 && vl.fumees > 150 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2, JSON.stringify(vl));
+const bq = await page.evaluate(() => { const a = window.__app, B = a.barques, T = a.terrain, p0 = B.etat(); for (let i = 0; i < 40; i++) { a.time += 0.25; a.emit('frame', 0.25); } const p1 = B.etat();
+  return { n: p1.length, eau: p1.filter((p) => T.wetAt(p[0], p[1]) > 0.5).length, bouge: p1.filter((p, i) => Math.hypot(p[0] - p0[i][0], p[1] - p0[i][1]) > 3).length, groupe: B.group.parent === a.bati }; });
+check('barques : une vingtaine en route sur le fleuve, toutes dans l’eau, en mouvement', bq.n >= 15 && bq.eau === bq.n && bq.bouge > 0.8 * bq.n && bq.groupe, JSON.stringify(bq));
 
 // ---------- marche à pied : devant le forum, puis sur le pont
 await page.evaluate(() => { const a = window.__app; a.ui.startWalk(a.ui.byId.get('forum')); });

@@ -10,6 +10,7 @@ import { hash, hex, ENDUITS, ARDOISE, PIERRE, ardoise, tuile, building } from '.
 import { Builder, ccw } from '../builder.js';
 import { polyArea, centroid, mulberry32, offsetEx, difference, pointInPoly, clamp } from '../geom.js';
 import { ring, fill, stroke, pleins, indexFoot, indexPolys, indexLignes, buildTrees } from './outils.js';
+import { cordes, degager } from '../lointain.js';
 
 export const CENTRE = { x: -250, z: -500 };              // cœur dense de la ville (entre les Halles et le Châtelet)
 export const TUILE = 1600;                               // côté du motif de campagne (m)
@@ -123,6 +124,16 @@ function passantsDesFaubourgs(app) {
     if (x < C.x0 + 45 || x > C.x1 - 45 || z < C.z0 + 45 || z > C.z1 - 45 || T.wetAt(x, z) > 0.05) return 0;
     const g = genre(x, z); return g && !murs.pres(x, z, 1.2) && !app.footPres(x, z) ? g : 0;            // ni contre un mur
   };
+}
+
+// La vie vue de loin (src/lointain.js) : le fourmillement le long des rues du plan de Verniquet, plus larges quand ce
+// sont des boulevards, des quais ou des cours, et la fumée d'une maison de l'atlas sur vingt-cinq. Les rues viennent
+// de Verniquet et les maisons de Vasserot : là où un tracé mord sur une emprise, il est coupé.
+export function lointain89(app) {
+  const voies = [], fumees = [], r = mulberry32(1789);
+  for (const v of rues()) if (v.pts.length > 1) cordes(v.pts, /^(Boulevard|Boulevart|Quai|Cours|Avenue|Place|Chemin|Route)/i.test(v.nom) ? 5.5 : 2.7, voies);
+  for (const f of app.foot) { if (!f.reel || r() > 0.04) continue; const c = centroid(f.ring); fumees.push(c[0], f.top + 1.2, c[1], 1); }
+  return { voies: degager(voies, (x, z) => !app.footAt(x, z)), fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.08, pas: app.mobile ? 40 : 10, max: app.mobile ? 12000 : 48000 };
 }
 
 export async function buildCity89(app, step) {
