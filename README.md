@@ -258,7 +258,7 @@ Raccourcis : `/` recherche d'un lieu, `N` nord en haut, `O` vue d'ensemble, `M` 
   montrées près de la caméra seulement. Passants, cavaliers et voitures à cheval circulent dans **toute la ville**,
   autour du point de vue : dans les rues et sur les places, sur les ponts de la Seine, et — les piétons seuls — dans
   les jardins et les squares (Tuileries, Luxembourg, Buttes-Chaumont, parc Monceau…). Vue de haut, la ville garde son
-  mouvement : plus de cent mille points vont et viennent le long des 1 300 kilomètres de rues et sur les esplanades de
+  mouvement : vingt-six mille points fins vont et viennent le long des 1 300 kilomètres de rues (un pour 48 m), et deux fois plus serrés sur les esplanades de
   l'Exposition, des fumées montent d'une maison sur trente et des gares. Trains et bateaux sont une
   évocation : ni horaires ni lignes de navigation ne sont figurés.
 - **Ports bas** : une quinzaine de kilomètres de ports, deux mètres au-dessus de l'eau, au pied du mur du quai haut.

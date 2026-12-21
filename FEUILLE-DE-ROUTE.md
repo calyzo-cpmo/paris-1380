@@ -23,7 +23,9 @@ en ligne le reçoit. Voir le point 6.
 **Repris le 21 décembre 2026**, sur deux demandes : « fais vivre aussi la vue d'ensemble », et une question —
 comment améliorer le graphisme des piétons, des véhicules et des animaux. La première est faite (point 7) et fusionnée
 dans `main` le jour même (pull request n° 27) : le site en ligne la reçoit ; la seconde attend une décision (voir « Ce
-qui reste ouvert », graphisme).
+qui reste ouvert », graphisme). Le demandeur a ensuite trouvé les points trop nombreux vus de loin, et a tranché sur
+quatre planches de comparaison : **le quart dans les rues, la moitié sur les esplanades, des points plus fins**
+(pull request n° 28).
 
 ## Où on en est et la suite (21 décembre 2026)
 
@@ -32,8 +34,10 @@ les six maquettes :
 - **le constat** : à plus de 1 500 m, la foule articulée est retirée (un passant y ferait moins d'un point d'écran) ;
   toutes les maquettes s'ouvrent plus haut que cela, et la vitrine de l'accueil aussi : rien n'y bougeait, hors les
   trains et les bateaux de 1889 à 1937 ;
-- **le fourmillement des rues** : des points qui vont et viennent le long de toutes les voies (110 000 à Paris en
-  1889, 1900 et 1937 ; 48 000 en 1789 ; 11 000 en 1380 ; 2 200 à Lutèce), en tous sens sur les places et les
+- **le fourmillement des rues** : des points qui vont et viennent le long de toutes les voies (d'abord 110 000 à
+  Paris en 1889, 1900 et 1937, 48 000 en 1789, 11 000 en 1380, 2 200 à Lutèce ; après l'arbitrage du demandeur,
+  pull request n° 28 : 26 000 dans les rues de 1889 à 1937 et 2 000 à 3 500 sur les esplanades, 6 000 et 12 000 en
+  1789, 2 750 en 1380, 570 à Lutèce, en points d'un point et demi d'écran), en tous sens sur les places et les
   esplanades, moins nombreux la nuit ; en 1937, piétons sur les trottoirs, automobiles à droite, phares la nuit ;
 - **les fumées** des toits (et des gares, des thermes), portées par le vent d'ouest ;
 - **des bateaux** sur la Seine en 1789 et à Lutèce, qui n'en avaient pas ;
@@ -343,7 +347,7 @@ plus sur une branche.
    - *le mécanisme* (`src/lointain.js`, commun) : `fourmillement` — une nappe de points dont chacun parcourt une
      corde droite (début, fin, phase, vitesse, écart à l'axe) : tout le mouvement est dans le programme de sommets,
      rien n'est recalculé par image ; `panaches` — huit bouffées par source, qui montent, dérivent et se fondent ;
-     `vieLointaine` assemble les deux et tient leurs réglages (taille des points : deux points d'écran au moins ;
+     `vieLointaine` assemble les deux et tient leurs réglages (taille des points : un point et demi d'écran au moins ;
      apparition entre 650 et 1 500 m de l'œil ; temps accéléré de une à trois fois selon la hauteur de vue ; part des
      points montrés selon l'heure ; brume) ;
    - *les voies* : en 1889, 1900 et 1937, les rues de la base (`lointain`, `src/p1889/ville.js` ; en 1937, les arêtes
@@ -361,12 +365,24 @@ plus sur une branche.
 
 **Pour reprendre le travail** (notes techniques)
 - *La vie vue de loin, réglages* : dans `src/lointain.js` — palettes `PIETONS` et `VEHICULES` ; taille minimale
-  (`uMin`, 2 points d'écran) ; distances d'apparition (`uLoin`) ; accélération du temps (`dist / 1000`, entre 1 et 3,
+  (`uMin`, 1,5 point d'écran) ; distances d'apparition (`uLoin`) ; accélération du temps (`dist / 1000`, entre 1 et 3,
   dans `vieLointaine`) ; fumées : `PAR` bouffées, grossies jusqu'à deux fois et demie vues de trois kilomètres
   (`loin`), teinte `gris` (0,24 pour le charbon de 1889 à 1937, 0,56 ailleurs) et `opacite`. Par maquette : `pas`
-  (mètres de voie par point), `max`, part des `vehicules`, vitesses. État lisible dans la page : `app.loin.etat()`.
+  (mètres de rue par point : 48 de 1889 à 1937, 53 en 1789, 64 à Lutèce ; `n: 2750` en 1380) et `pasPlaces` (mètres de
+  trajet par point sur les lieux ouverts : la moitié de `pas`), `max` et `maxPlaces`, part des `vehicules`, vitesses.
+  Les deux populations sont comptées à part : `app.loin.etat()` rend `rues` et `places`. Arbitrage du demandeur le
+  21 décembre : le quart de la première version dans les rues, la moitié sur les esplanades, points plus fins —
+  pour revenir en arrière ou doser autrement, ne toucher qu'à `pas`, `pasPlaces` et `uMin`. Les planches de
+  comparaison se refont en posant `uPart` (part des points montrés) et `uMin` à la main dans la page avant une capture.
   Une maquette nouvelle : donner `lointain(app)` → `{ voies, fumees, … }` à son monde, et `barques` si elle a un fleuve.
-- *État au 21 décembre 2026* : le lot « vue d'ensemble » est fusionné dans `main` (pull request n° 27, fusion
+- *État au 21 décembre 2026, après l'arbitrage sur la densité* : le réglage choisi par le demandeur (le quart dans
+  les rues, la moitié sur les esplanades, points plus fins) est commité et poussé sur `claude/quirky-cannon-dyrmo7`
+  (pull request n° 28, en brouillon : à fusionner dans `main` pour que le site en ligne le reçoive ; d'ici là, le site
+  montre la première version, plus dense). Vérifié en local sur la version finale : toits : 1, Paris 1380 : 118,
+  Paris 1789 : 60, Lutèce : 44, Paris 1889 : 59, Paris 1900 : 72, Paris 1937 : 58, accueil : 21 ; aucun échec. Rien
+  n'est en cours. Restent trois questions au demandeur sur le graphisme des passants, des véhicules et des animaux :
+  le style, la priorité, et s'il peut fournir des modèles 3D (« Ce qui reste ouvert »).
+- *État au 21 décembre 2026, premier lot* : le lot « vue d'ensemble » est fusionné dans `main` (pull request n° 27, fusion
   demandée le 21 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la
   pull request ; l'une d'elles (Lutèce) a d'abord échoué avant tout test, à l'installation du navigateur, sur un
   dépôt de paquets Microsoft de la machine de GitHub qui répondait « 403 », et a réussi à la relance : cela peut se

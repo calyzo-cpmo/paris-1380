@@ -75,24 +75,27 @@ export function voiesDeLaTrame(nav, cadre, n, o = {}) {
 }
 
 // ---------------------------------------------------------------- le fourmillement des rues
-// voies : [ax, az, bx, bz, demi, …]. o : n (nombre de points visé), pas (mètres de voie par point, si n n'est pas
-// donné), max, vehicules (part des véhicules), vPieton et vVehicule ([min, max], m/s), trottoirs (les piétons tiennent
+// voies : [ax, az, bx, bz, demi, …]. o : n (nombre de points visé dans les rues), pas (mètres de voie par point, si n
+// n'est pas donné), max, pasPlaces et maxPlaces (de même pour les lieux ouverts), vehicules (part des véhicules), vPieton et vVehicule ([min, max], m/s), trottoirs (les piétons tiennent
 // les bords de la voie, les véhicules sa droite : Paris 1937), teintes { pietons, vehicules } (couleurs 0-255),
 // phares (la nuit, les véhicules sont des points jaunes), sol(x, z) → hauteur, places : cordes des lieux ouverts, où
 // ne vont que des piétons, sur toute la largeur.
 export function fourmillement(app, rues, o = {}) {
-  const nRues = rues.length / 5, voies = o.places && o.places.length ? Float32Array.from([...rues, ...o.places]) : rues, S = voies.length / 5; if (!S) return null;
-  const r = mulberry32(o.graine || 77), cumul = new Float64Array(S); let total = 0, longueur = 0;
-  for (let s = 0; s < S; s++) { const L = Math.hypot(voies[s * 5 + 2] - voies[s * 5], voies[s * 5 + 3] - voies[s * 5 + 1]); longueur += L; total += L < 8 ? 0 : L * (0.55 + Math.min(1.6, Math.abs(voies[s * 5 + 4]) / 5)); cumul[s] = total; }
-  if (!(total > 0)) return null;
-  const N = Math.round(Math.min(o.max || 60000, o.n || longueur / (o.pas || 14)));
+  const r = mulberry32(o.graine || 77);
+  // deux populations, comptées à part : les rues (un point pour `pas` mètres de voie) et les lieux ouverts (un point
+  // pour `pasPlaces` mètres de trajet, deux fois plus serrés par défaut : c'est là qu'est la foule)
+  const peser = (V) => { const S = V.length / 5, cumul = new Float64Array(S); let total = 0, longueur = 0;
+    for (let s = 0; s < S; s++) { const L = Math.hypot(V[s * 5 + 2] - V[s * 5], V[s * 5 + 3] - V[s * 5 + 1]); longueur += L; total += L < 8 ? 0 : L * (0.55 + Math.min(1.6, Math.abs(V[s * 5 + 4]) / 5)); cumul[s] = total; }
+    return { V, S, cumul, total, longueur }; };
+  const R = peser(rues), P = peser(o.places && o.places.length ? o.places : []); if (!(R.total > 0) && !(P.total > 0)) return null;
+  const pas = o.pas || 50, nR = R.total > 0 ? Math.round(Math.min(o.max || 40000, o.n || R.longueur / pas)) : 0, nP = P.total > 0 ? Math.round(Math.min(o.maxPlaces || 12000, P.longueur / (o.pasPlaces || pas / 2))) : 0, N = nR + nP;
   const sol = o.sol || ((x, z) => app.terrain.height(x, z)), partV = o.vehicules ?? 0.1, vP = o.vPieton || [1.1, 1.8], vV = o.vVehicule || [2.2, 3.6];
   const TP = o.teintes && o.teintes.pietons ? o.teintes.pietons.map(C) : PIETONS, TV = o.teintes && o.teintes.vehicules ? o.teintes.vehicules.map(C) : VEHICULES;
   const pos = new Float32Array(N * 3), fin = new Float32Array(N * 3), anim = new Float32Array(N * 4), col = new Float32Array(N * 3), genre = new Float32Array(N);
   const hauteurs = new Map(), y = (x, z) => { const k = Math.round(x * 2) * 65536 + Math.round(z * 2); let v = hauteurs.get(k); if (v === undefined) hauteurs.set(k, (v = Math.max(0.2, sol(x, z)))); return v; };
   for (let i = 0; i < N; i++) {
-    const cible = r() * total; let a = 0, b = S - 1; while (a < b) { const m = (a + b) >> 1; if (cumul[m] < cible) a = m + 1; else b = m; }
-    const k = a * 5, ax = voies[k], az = voies[k + 1], bx = voies[k + 2], bz = voies[k + 3], place = a >= nRues, demi = Math.abs(voies[k + 4]), L = Math.hypot(bx - ax, bz - az);
+    const place = i >= nR, Q = place ? P : R, voies = Q.V, cumul = Q.cumul, cible = r() * Q.total; let a = 0, b = Q.S - 1; while (a < b) { const m = (a + b) >> 1; if (cumul[m] < cible) a = m + 1; else b = m; }
+    const k = a * 5, ax = voies[k], az = voies[k + 1], bx = voies[k + 2], bz = voies[k + 3], demi = Math.abs(voies[k + 4]), L = Math.hypot(bx - ax, bz - az);
     // (demi-largeur négative : une voie sans véhicules)
     const vehicule = !place && r() < partV && voies[k + 4] > 2.2, sens = r() < 0.5 ? 1 : -1, v = vehicule ? vV[0] + r() * (vV[1] - vV[0]) : (vP[0] + r() * (vP[1] - vP[0])) * (place ? 0.7 : 1);
     // écart à l'axe (à droite du sens A → B) : toute la largeur, ou les trottoirs pour les uns et la droite de la chaussée pour les autres
@@ -106,7 +109,7 @@ export function fourmillement(app, rues, o = {}) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aFin', new THREE.BufferAttribute(fin, 3)); g.setAttribute('aAnim', new THREE.BufferAttribute(anim, 4));
   g.setAttribute('aCol', new THREE.BufferAttribute(col, 3)); g.setAttribute('aGenre', new THREE.BufferAttribute(genre, 1));
-  const uniforms = { uT: { value: 0 }, uPx: { value: 1000 }, uMin: { value: 2 }, uJour: { value: 1 }, uPart: { value: 1 }, uPhares: { value: 0 }, uLoin: { value: new THREE.Vector2(650, 1500) },
+  const uniforms = { uT: { value: 0 }, uPx: { value: 1000 }, uMin: { value: 1.5 }, uJour: { value: 1 }, uPart: { value: 1 }, uPhares: { value: 0 }, uLoin: { value: new THREE.Vector2(650, 1500) },
     uBrume: { value: new THREE.Color(0.63, 0.72, 0.82) }, uDensite: { value: 0.00011 } };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, fog: false,
@@ -142,7 +145,7 @@ export function fourmillement(app, rues, o = {}) {
       }`,
   });
   const points = new THREE.Points(g, mat); points.frustumCulled = false; points.renderOrder = 3; points.matrixAutoUpdate = false;
-  return { points, uniforms, n: N, cordes: S, km: longueur / 1000 };
+  return { points, uniforms, n: N, rues: nR, places: nP, cordes: R.S + P.S, km: (R.longueur + P.longueur) / 1000 };
 }
 
 // ---------------------------------------------------------------- les panaches
@@ -199,10 +202,10 @@ export function vieLointaine(app, o = {}) {
     app.renderer.getDrawingBufferSize(taille);
     const px = taille.y / (2 * Math.tan((cam.fov * Math.PI) / 360)), ratio = app.renderer.getPixelRatio();
     t += dt;
-    if (F) { const u = F.uniforms; u.uT.value += dt * Math.min(3, Math.max(1, dist / 1000)); u.uPx.value = px; u.uMin.value = 2 * ratio; u.uJour.value = 0.22 + 0.78 * jour; u.uPart.value = 0.14 + 0.86 * jour;
+    if (F) { const u = F.uniforms; u.uT.value += dt * Math.min(3, Math.max(1, dist / 1000)); u.uPx.value = px; u.uMin.value = 1.5 * ratio; u.uJour.value = 0.22 + 0.78 * jour; u.uPart.value = 0.14 + 0.86 * jour;
       u.uPhares.value = o.phares && jour < 0.35 ? 1 : 0; if (app.scene.fog) { u.uBrume.value.copy(app.scene.fog.color); u.uDensite.value = app.scene.fog.density || 0; } }
     if (P) { const u = P.uniforms, c = (o.gris ?? 0.56) * (0.35 + 0.65 * jour); u.uT.value = t; u.uPx.value = px; u.uOpacite.value = (o.opacite || 0.5) * (0.45 + 0.55 * jour); u.uCol.value.setRGB(c, c, c * 1.04); }
   };
   update(0);
-  return { group, update, fourmis: F, panaches: P, etat: () => ({ points: F ? F.n : 0, cordes: F ? F.cordes : 0, km: F ? Math.round(F.km) : 0, fumees: P ? P.n : 0, temps: F ? F.uniforms.uT.value : 0, part: F ? F.uniforms.uPart.value : 0 }) };
+  return { group, update, fourmis: F, panaches: P, etat: () => ({ points: F ? F.n : 0, rues: F ? F.rues : 0, places: F ? F.places : 0, cordes: F ? F.cordes : 0, km: F ? Math.round(F.km) : 0, fumees: P ? P.n : 0, temps: F ? F.uniforms.uT.value : 0, part: F ? F.uniforms.uPart.value : 0 }) };
 }

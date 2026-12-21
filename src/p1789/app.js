@@ -131,7 +131,7 @@ export class App89 {
     if (monde.lointain) { const n = this.nav, somme = (t) => { let s = 0; for (let i = 0; i < t.length; i++) s += t[i]; return s; };
       const d = this.pavage && somme(this.pavage) > somme(n.data) ? this.pavage : n.data, R = { x0: n.x0, z0: n.z0, x1: n.x0 + n.w * n.cell, z1: n.z0 + n.h * n.cell };      // la trame la plus complète (en 1937, celle d'avant les trottoirs)
       const dans = (x, z) => { const i = Math.floor((x - n.x0) / n.cell), j = Math.floor((z - n.z0) / n.cell); return i >= 0 && j >= 0 && i < n.w && j < n.h ? d[j * n.w + i] : 0; };
-      const places = voiesDeLaTrame(dans, R, 1e9, { places: true, large: 9, essais: Math.round((n.w * n.cell * n.h * n.cell) / (mobile ? 1200 : 400)) });
+      const places = voiesDeLaTrame(dans, R, 1e9, { places: true, large: 9, essais: Math.round((n.w * n.cell * n.h * n.cell) / 400) });
       this.loin = vieLointaine(this, { ...monde.lointain(this), places }); this.on('frame', (dt) => this.loin.update(dt)); this.log('vie lointaine'); }
     if (monde.barques) { this.barques = monde.barques(this, this.people); this.on('frame', (dt) => this.barques.update(dt, this.time)); }
     // maisons, monuments, arbres et habitants vont dans un groupe que le passage d'une époque à l'autre enfonce dans

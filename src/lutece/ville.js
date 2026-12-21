@@ -33,7 +33,7 @@ export function lointain(app) {
   for (const l of P.voies) if (l.length > 1) cordes(l, l === P.cardo ? 3.6 : 2.8, voies);
   for (const l of P.lots) if (r() < 0.14) fumees.push(l.x, T.height(l.x, l.z) + l.etages * 3.1 + 2.2, l.z, 1);
   for (const k of ['thermesN', 'thermesE']) { const f = P.am[k] && P.am[k].f; if (f) fumees.push(f.cx, T.height(f.cx, f.cz) + 13, f.cz, 3); }
-  return { voies, fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.07, pas: app.mobile ? 40 : 16 };
+  return { voies, fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.07, pas: 64, pasPlaces: 32 };
 }
 
 export async function construire(app, step) {

@@ -205,8 +205,8 @@ const vl = await page.evaluate(() => { const a = window.__app;
   const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
   a.rig.goal = g0; a.rig.cur = { ...g0 }; for (let i = 0; i < 4; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
   return r; });
-check('la vie vue de loin : plus de cent mille points le long des rues de tout Paris — piétons sur les trottoirs, automobiles sur la chaussée — et sur les terrains de l’Exposition, des fumées ; ni dans les bâtiments ni dans l’eau ; la nuit, on ne voit plus que les phares',
-  vl.points > 90000 && vl.km > 1000 && vl.fumees > 1500 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2 && vl.nuit.phares === 1 && vl.loin.phares === 0, JSON.stringify(vl));
+check('la vie vue de loin : vingt-six mille points fins le long des rues de tout Paris (un pour 48 m de rue) — piétons sur les trottoirs, automobiles sur la chaussée —, deux fois plus serrés sur les terrains de l’Exposition, des fumées ; ni dans les bâtiments ni dans l’eau ; la nuit, on ne voit plus que les phares',
+  vl.rues > 22000 && vl.rues < 30000 && vl.places > 2000 && vl.places < 5500 && vl.km > 1000 && vl.fumees > 1500 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min === 1.5 && vl.nuit.phares === 1 && vl.loin.phares === 0, JSON.stringify(vl));
 check('circulation, la nuit : les phares s’allument et la circulation se raréfie ; le jour, ils s’éteignent', ci.nuit.phares === 5 && ci.jour.phares === 0 && ci.nuit.veut < 0.5 * ci.jour.veut, JSON.stringify([ci.nuit, ci.jour]));
 
 // ---------- silhouettes des monuments
