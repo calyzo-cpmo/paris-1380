@@ -3,7 +3,8 @@
 import { relief } from './data.js';
 import { CADRE, CENTRE_RECT, tracer, lotir } from './plan.js';
 import { TUILE_SOL, motifCampagne, peindre } from './sol.js';
-import { construire } from './ville.js';
+import { construire, lointain } from './ville.js';
+import { barques } from '../barques.js';
 import { makeFigureAtlasLutece, outfitLutece } from './figures.js';
 import { Terrain89 } from '../p1789/terrain.js';
 
@@ -16,6 +17,9 @@ export const MONDE_LUTECE = {
   peindre,
   construire,
   figures: (mobile) => ({ atlas: makeFigureAtlasLutece(mobile ? 0.5 : 1), outfit: outfitLutece, density: 0.4 }),      // quelques milliers d'habitants : des rues moins pleines qu'à Paris
+  lointain,
+  // barques sur le fleuve, large de trois cents à sept cents mètres
+  barques: (app, people) => barques(app, people, { cadre: CADRE, eau: (x, z) => (app.terrain.wetAt(x, z) - 0.5) * 40, large: 17, rive: 18, bord: 5, n: app.mobile ? 12 : 30 }),
   lumieres: ['facade', 'rdc'],
   bilan: (app) => `${app.stats.bati} maisons évoquées, ${app.plan250.ponts.length} ponts, ${app.stats.tombeaux} tombeaux, ${app.stats.tris} triangles, ${app.treeCount} arbres, ${app.people.total} passants possibles`,
 };

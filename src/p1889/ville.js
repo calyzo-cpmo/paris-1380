@@ -5,7 +5,8 @@ import { Builder, box, walls, cap, ccw, rgb } from '../builder.js';
 import { makeMaterials89 } from '../p1789/textures.js';
 import { ring, fill, lines, indexFoot, indexPolys, buildTrees } from '../p1789/outils.js';
 import { hex, hash } from '../p1789/blocks.js';
-import { pointInPoly, polylineLength, pointAt, polyArea, centroid } from '../geom.js';
+import { pointInPoly, polylineLength, pointAt, polyArea, centroid, mulberry32 } from '../geom.js';
+import { cordes } from '../lointain.js';
 import { bati, rues, ilots, parcs, dansExpo, FER, ANNEE } from './data.js';
 import { maison } from './bati.js';
 import { planter } from './arbres.js';
@@ -165,6 +166,24 @@ function passantsPartout(app, jardin) {
     const g = dist(x, z) > 0.7 ? 1 : jardin(x, z) ? 3 : 0;                     // 3 : aux piétons seulement
     return g && T.wetAt(x, z) < 0.45 && !app.footPres(x, z) ? g : 0;           // ni au-delà du mur de quai, ni contre un mur
   };
+}
+
+// La vie vue de loin (src/lointain.js) : le fourmillement le long de toutes les rues de Paris, et la fumée de quelques
+// centaines de cheminées — une maison sur cinquante, et les gares, où fument les locomotives. En 1937, les piétons
+// tiennent les trottoirs et les automobiles la droite de la chaussée, sur les rues où l'on roule ; la nuit, on voit
+// leurs phares.
+export function lointain(app) {
+  const T = app.terrain, G = app.v89.reseau, voies = [], fumees = [], r = mulberry32(1889);
+  if (G) { for (const e of G.E) if (e.h >= 1) cordes(e.P, e.ok ? e.h : -e.h, voies); }      // demi-largeur négative : pas de véhicules
+  else for (const v of rues()) if (v.pts.length > 1) cordes(v.pts, Math.max(1.6, (v.l || 8) / 2 - 0.6), voies);
+  bati().forEach((e, n) => {
+    const gare = e.k === 'g'; if (!gare && r() > 0.03) return; if (app.v89.ecartes && app.v89.ecartes.has(n)) return;
+    const c = centroid(e.rings[0]); fumees.push(c[0], T.height(c[0], c[1]) + e.h + 1.5, c[1], gare ? 2.6 : 1);
+  });
+  const o = { voies, fumees, gris: 0.24, sol: (x, z) => app.heightAt(x, z), max: app.mobile ? 24000 : 110000, pas: app.mobile ? 50 : 12 };
+  return ANNEE >= 1937
+    ? { ...o, trottoirs: true, vehicules: 0.32, vVehicule: [5.5, 10], phares: true, teintes: { vehicules: [[26, 26, 28], [34, 32, 30], [96, 28, 26], [38, 58, 44], [70, 72, 76], [150, 146, 136], [44, 84, 60]] } }
+    : { ...o, vehicules: 0.1 };
 }
 
 export async function construire(app, step) {

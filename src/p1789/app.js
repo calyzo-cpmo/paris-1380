@@ -9,6 +9,7 @@ import { makeWater } from '../water.js';
 import { makeDetailTexture, makeCobbleTexture, makeGroundMaterial } from '../groundmat.js';
 import { CameraRig } from '../controls.js';
 import { People } from '../people.js';
+import { vieLointaine, voiesDeLaTrame } from '../lointain.js';
 import { clamp, smoothstep } from '../geom.js';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -55,7 +56,8 @@ function makeGround89(wide, centre, detail, cobble, pave, rect, voirie) {
 export class App89 {
   // monde : { cadre { x0, z0, x1, z1 }, centre { x, z, w, h } (sol peint finement, trame des passants), vue (vue
   // d'ensemble), tuile (côté du motif de campagne), etapes [3 libellés], terrain(app), motif(), peindre(ctx, T, tuile,
-  // app), construire(app, step), figures(mobile), lumieres [matières éclairées la nuit], bilan(app), et, facultatif,
+  // app), construire(app, step), figures(mobile), lumieres [matières éclairées la nuit], bilan(app), et, facultatifs,
+  // lointain(app) → ce qui vit vu de loin : { voies, fumees, … } (src/lointain.js), barques(app, people) → bateaux,
   // voirie(app, taille) → { data, w, h, D, large { data, w, h } } : carte de distance aux bords des rues et carte, plus
   // grossière, de la demi-largeur des voies, pour des trottoirs et des chaussées nets }
   constructor(container, monde) { this.container = container; this.monde = monde; this.onProgress = () => {}; this.listeners = []; this.deck = new Map(); }
@@ -124,12 +126,21 @@ export class App89 {
     this.people = new People(this, { nav: this.nav, ...monde.figures(mobile), noBeasts: true, groundCell: 3 });
     this.log('passants');
     this.on('frame', (dt) => this.people.update(dt));
+    // la vie vue de loin : fourmillement des rues et fumées, quand un passant ne fait plus un point d'écran (src/lointain.js)
+    // (les lieux ouverts — places, esplanades, jardins — sont lus dans la trame fine : on y va et vient en tous sens)
+    if (monde.lointain) { const n = this.nav, somme = (t) => { let s = 0; for (let i = 0; i < t.length; i++) s += t[i]; return s; };
+      const d = this.pavage && somme(this.pavage) > somme(n.data) ? this.pavage : n.data, R = { x0: n.x0, z0: n.z0, x1: n.x0 + n.w * n.cell, z1: n.z0 + n.h * n.cell };      // la trame la plus complète (en 1937, celle d'avant les trottoirs)
+      const dans = (x, z) => { const i = Math.floor((x - n.x0) / n.cell), j = Math.floor((z - n.z0) / n.cell); return i >= 0 && j >= 0 && i < n.w && j < n.h ? d[j * n.w + i] : 0; };
+      const places = voiesDeLaTrame(dans, R, 1e9, { places: true, large: 9, essais: Math.round((n.w * n.cell * n.h * n.cell) / (mobile ? 1200 : 400)) });
+      this.loin = vieLointaine(this, { ...monde.lointain(this), places }); this.on('frame', (dt) => this.loin.update(dt)); this.log('vie lointaine'); }
+    if (monde.barques) { this.barques = monde.barques(this, this.people); this.on('frame', (dt) => this.barques.update(dt, this.time)); }
     // maisons, monuments, arbres et habitants vont dans un groupe que le passage d'une époque à l'autre enfonce dans
     // le sol ou dresse (setCityScale) ; le sol, le fleuve et ses quais restent en place
     this.bati = new THREE.Group(); this.bati.matrixAutoUpdate = false;
     for (const m of this.batiMeshes) this.bati.add(m);
     if (this.trees) this.bati.add(this.trees);
-    this.bati.add(this.people.group); scene.add(this.bati); this.bati.updateMatrix(); this.cityScale = 1;
+    this.bati.add(this.people.group); if (this.loin) this.bati.add(this.loin.group); if (this.barques) this.bati.add(this.barques.group);
+    scene.add(this.bati); this.bati.updateMatrix(); this.cityScale = 1;
     this.log(monde.bilan(this));
     this.on('hour', () => { const e = (1 - this.sky.day) * 1.5; for (const k of monde.lumieres) this.materials[k].emissiveIntensity = e; });
     this.resize();

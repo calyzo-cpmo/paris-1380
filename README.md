@@ -72,7 +72,9 @@ autre lance le passage. Le nom du site, en tête de chaque maquette, ramène à 
 - la campagne, les faubourgs, le gibet de Montfaucon, les moulins à vent, les bateaux des ports ;
 - **la vie** : jusqu'à 4 800 passants, cavaliers, charrettes et bêtes qui circulent dans les rues autour du point de vue
   (moins nombreux la nuit), 3 800 figurants (marchands, sergents aux portes et sur les murs, moines, ouvriers, lavandières,
-  bergers et troupeaux), bateaux en route sur la Seine, roues des moulins, bannières, vols d'oiseaux ;
+  bergers et troupeaux), bateaux en route sur la Seine, roues des moulins, bannières, vols d'oiseaux ; vue de haut,
+  quand un passant ne fait plus un point d'écran, des milliers de points vont et viennent dans les rues et des fumées
+  montent des toits (voir « La vie vue de loin ») ;
 - **les personnages** : à moins d'une centaine de mètres, des corps modelés, seize visages peints (barbes, rides, coiffes
   et guimpes) et seize costumes de la fin du XIVe siècle — cotte et chaperon, pourpoint mi-parti, tablier de cuir de l'artisan,
   houppelande fourrée, robe et tablier, habits des moines, cotte d'armes fleurdelisée des sergents ; au-delà, des silhouettes simples ;
@@ -171,6 +173,13 @@ Raccourcis : `/` recherche d'un lieu, `N` nord en haut, `O` vue d'ensemble, `M` 
     coordonnées et orientés sur la rue la plus proche, et leur fiche le dit ;
   - hors du mur, une douzaine de moulins à vent couronnent la butte Montmartre ; le nivellement de Girard ne couvrant
     pas la butte, ils sont posés à plat autour de son sommet, en nombre et à des places de convention ;
+  - **la vie vue de loin**, dans les six maquettes : au-delà d'un kilomètre, la foule articulée s'efface (un passant
+    ne fait plus un point d'écran) et deux nappes de points prennent le relais — le fourmillement des rues (des points
+    qui vont et viennent le long de toutes les voies, piétons et véhicules, et en tous sens sur les places et les
+    esplanades ; moins nombreux la nuit, où Paris 1937 ne garde que les phares) et les fumées des toits, portées par
+    le vent d'ouest. Le temps du fourmillement s'accélère avec la hauteur de vue, jusqu'à trois fois : c'est une
+    convention de maquette, sans quoi rien ne semblerait bouger. Paris 1789 et Lutèce ont aussi leurs bateaux sur le
+    fleuve. Nombre, place et allure sont inventés ;
   - les habitants sont une évocation ; ils circulent dans toute la ville, jusqu'au mur des Fermiers généraux (les
     rues, les places, les promenades), et, bien moins nombreux, sur les chemins des faubourgs et de la campagne : là
     où les rues se font rares, la foule suit leur surface au lieu de s'y entasser ;
@@ -186,7 +195,8 @@ Raccourcis : `/` recherche d'un lieu, `N` nord en haut, `O` vue d'ensemble, `M` 
   bâtie ; un fleuve large de trois cents à sept cents mètres, ses sept îles et ses grèves ; la Bièvre ; les bras morts
   et les prés inondables de la rive droite ; environ 1 700 maisons le long des rues, leurs jardins, les bois ; des
   habitants en costume gallo-romain, dans les rues de la ville, et quelques voyageurs sur les voies qui y mènent ;
-  quinze repères avec leur notice.
+  quinze repères avec leur notice ; des barques sur le fleuve, et, vus de haut, les allées et venues le long des
+  voies et la fumée des foyers et des thermes.
 - **D'où viennent les données** : rues, rivages et emprise des cinq monuments sont la restitution de Théodore Vacquer,
   numérisée par le projet ALPAGE (© ALPAGE : M. Fernandez ; monuments © ALPAGE : P. Rouet, licence ODbL 1.0) — les
   mêmes couches que la date « Lutèce » de la frise. Le relief est celui du nivellement de Girard (1805-1807).
@@ -247,7 +257,9 @@ Raccourcis : `/` recherche d'un lieu, `N` nord en haut, `O` vue d'ensemble, `M` 
   ordinateur, les combles brisés portent leurs souches de cheminée à mitres de terre cuite (plus de quatre-vingt mille),
   montrées près de la caméra seulement. Passants, cavaliers et voitures à cheval circulent dans **toute la ville**,
   autour du point de vue : dans les rues et sur les places, sur les ponts de la Seine, et — les piétons seuls — dans
-  les jardins et les squares (Tuileries, Luxembourg, Buttes-Chaumont, parc Monceau…). Trains et bateaux sont une
+  les jardins et les squares (Tuileries, Luxembourg, Buttes-Chaumont, parc Monceau…). Vue de haut, la ville garde son
+  mouvement : plus de cent mille points vont et viennent le long des 1 300 kilomètres de rues et sur les esplanades de
+  l'Exposition, des fumées montent d'une maison sur trente et des gares. Trains et bateaux sont une
   évocation : ni horaires ni lignes de navigation ne sont figurés.
 - **Ports bas** : une quinzaine de kilomètres de ports, deux mètres au-dessus de l'eau, au pied du mur du quai haut.
   Ils sont tirés de la base de 1900, qui nomme leurs voies (« Port Saint-Nicolas », « Port de la Tournelle »…) : là où
@@ -426,7 +438,7 @@ tools/test1900.mjs           test fonctionnel de la page Paris 1900 : ville, pon
 tools/test1937.mjs           test fonctionnel de la page Paris 1937 : ville, ponts, voies et gares de 1937 (gare de l'Est doublée), tour en jaune brun, grands ensembles disparus, quartiers refaits, zone, Exposition et passerelle de l'Alma, circulation (réseau, chaussées, véhicules, conduite à droite, stationnement, passants sur les trottoirs et dans toute la ville, phares), porte de l'Alma, noms des rues à la date, passants de 1937, monuments, calque, repères, visite, frise, téléphone
 tools/build.mjs              assemble les pages autonomes de dist/ : la page d'accueil (index.html) et les maquettes (1380.html, 1789.html, lutece.html, 1889.html, 1900.html, 1937.html) ; la page de 1900 reprend src/p1889/ par surcouche
 tools/shot.mjs               captures d'écran de contrôle (Playwright)
-tools/test.mjs               test fonctionnel : abords, foule, étiquettes, liste et carnet, heure, parcours, marche à pied, intérieurs, repères, certitude, lien partageable, accueil, calque des époques (frise, sept dates, recalage, marche, lecture), téléphone, console sans erreur
+tools/test.mjs               test fonctionnel : abords, foule, vie vue de loin, étiquettes, liste et carnet, heure, parcours, marche à pied, intérieurs, repères, certitude, lien partageable, accueil, calque des époques (frise, sept dates, recalage, marche, lecture), téléphone, console sans erreur
 tools/test1789.mjs           test fonctionnel de la page Paris 1789 : ville construite, monuments, habitants (ville dense, faubourgs, chemins), relief et Seine, recalage, repères, établissements évoqués et moulins, étiquettes sans chevauchement, visite guidée, marche à pied, heure, mini-plan, lien, sources, téléphone
 tools/test_lutece.mjs        test fonctionnel de la page Lutèce : plan déduit des données (fleuve, îles, ponts), terrain, ville évoquée, monuments, ponts praticables, repères, habitants (la ville et les voies qui y mènent), visite guidée, marche à pied, heure, frise, sources, téléphone
 tools/test_accueil.mjs       test de la page d'accueil : écran d'accueil (vitrine, choix, retour par le nom du site), hébergement des maquettes, passage d'une époque à l'autre (même vue, même heure, ville enfoncée puis dressée), annulation, retour, date de la frise, lien direct, téléphone
@@ -448,13 +460,15 @@ src/cathedral.js             Notre-Dame sur son emprise (avec ou sans la flèche
 src/special.js               couvents, hôtels, collèges, halles, enclos de 1380
 src/walls.js, monuments.js   enceintes, portes, Bastille, Louvre, Notre-Dame, Palais, ponts…
 src/landscape.js             arbres, haies, bosquets, vergers, croix de chemin, bateaux à quai, fumées, moulins à vent
+src/lointain.js              la vie vue de loin, commune aux six maquettes : fourmillement des rues et fumées, en deux nappes de points animées par le processeur graphique ; cordes des rues, voies et lieux ouverts lus dans une trame de marche
+src/barques.js               bateaux en route sur le fleuve (Paris 1380, Paris 1789, Lutèce) : la maquette donne son cadre et sa mesure de l'eau
 src/people.js                personnages articulés instanciés : foule mobile, cavaliers, charrettes, bêtes, figurants ; deux niveaux de détail ; la foule au-delà de la trame fine (règle lue à la demande, par dalles : rues, chemins, jardins) et sa densité là où les rues sont rares (commun à toutes les pages)
 src/figures.js               atlas peint des visages et des costumes
 src/interiors.js             générateurs d'intérieurs (nef, grande salle, tour) et conduite de la visite
 src/interior_kit.js          matières, vitraux, voûtes d'ogives, arcades et mobilier des intérieurs
 src/interior_specs.js        dimensions et notice de chaque intérieur
 src/history.js               chronologie de chaque lieu
-src/life.js                  bateaux en route, bannières, roues des moulins, oiseaux
+src/life.js                  bateaux en route (src/barques.js, avec le fleuve de 1380), bannières, roues des moulins, oiseaux
 src/props.js                 étals, puits, échafaudages, grues, marchés, chantiers, villages, Vincennes, chartreuse
 src/places.js, sources.js    fiches des lieux, catalogue des sources
 src/tours.js                 parcours commentés

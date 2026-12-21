@@ -9,7 +9,8 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, dev
 // En rendu logiciel, une image de la maquette coûte plus d'une seconde : délai large pour les clics et les attentes.
 page.setDefaultTimeout(120000);
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
+// (le rendu logiciel signale par un avertissement chaque lecture de l'image par le test : il est ignoré, comme dans les suites de 1889 à 1937)
+page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)));
 await page.goto('file://' + join(root, 'dist/1380.html') + '#shot');
 await page.waitForFunction(() => window.__ready === true || window.__failed, null, { timeout: 240000 });
@@ -56,6 +57,13 @@ await page.click('#toggle-people'); await frames(2);
 check('case Habitants : foule rétablie', await page.evaluate(() => window.__app.people.group.visible === true && window.__app.people.count > 300));
 await page.keyboard.press('Escape');
 check('Échap referme le menu', !(await visible('#view-menu')));
+
+// ---------- la vie vue de loin : le fourmillement des rues, lu dans la trame des passants, et les fumées (src/lointain.js)
+const vl = await page.evaluate(() => { const a = window.__app, L = a.loin, F = L.fourmis, P = a.people, G = F.points.geometry.attributes, o = L.etat();
+  let n = 0, hors = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { n++; if (!P.nav(A.getX(i), A.getZ(i))) hors++; }
+  const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+  return { ...o, n, hors, dt: +(F.uniforms.uT.value - t0).toFixed(2), dist: Math.round(a.rig.cur.dist), groupe: L.group.parent === a.bati, visible: F.points.visible }; });
+check('la vie vue de loin : des milliers de points vont et viennent dans les rues (ce qui fait moins de seize mètres de large dans la trame des passants), des fumées prennent le relais de celles des cheminées', vl.points > 8000 && vl.cordes > 4000 && vl.fumees > 300 && vl.hors < 0.02 * vl.n && vl.dt >= 0.99 && vl.groupe && vl.visible, JSON.stringify(vl));
 
 // ---------- vue d'ensemble : noms des grands lieux, pastilles pour tous les autres
 await overview(); await frames(5);

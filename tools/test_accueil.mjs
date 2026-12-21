@@ -15,7 +15,8 @@ let ok = 0, ko = 0;
 const check = (nom, cond, detail = '') => { if (cond) ok++; else ko++; console.log(`${String(Math.round((Date.now() - T0) / 1000)).padStart(4)} s  ${cond ? 'ok   ' : 'ÉCHEC'} ${nom} ${detail}`); };
 const errors = [];
 const watch = (page) => {
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
+// (le rendu logiciel signale par un avertissement chaque lecture de l'image par le test : il est ignoré, comme dans les suites de 1889 à 1937)
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
   page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 500)));
 };
 const cadre = (page, ere) => page.frames().find((f) => new RegExp('/' + ere + '\\.html').test(f.url()));

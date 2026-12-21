@@ -20,7 +20,26 @@ vive » : les six maquettes ont été contrôlées une à une, et les passants �
 manquaient (1889, 1900, 1789, Lutèce). C'est fait, et fusionné dans `main` le jour même (pull request n° 26) : le site
 en ligne le reçoit. Voir le point 6.
 
-## Où on en est et la suite (28 novembre 2026)
+**Repris le 21 décembre 2026**, sur deux demandes : « fais vivre aussi la vue d'ensemble », et une question —
+comment améliorer le graphisme des piétons, des véhicules et des animaux. La première est faite (point 7) et fusionnée
+dans `main` le jour même (pull request n° 27) : le site en ligne la reçoit ; la seconde attend une décision (voir « Ce
+qui reste ouvert », graphisme).
+
+## Où on en est et la suite (21 décembre 2026)
+
+**Le lot du 21 décembre, fusionné dans `main` le jour même (pull request n° 27)** — la vue d'ensemble vivante, dans
+les six maquettes :
+- **le constat** : à plus de 1 500 m, la foule articulée est retirée (un passant y ferait moins d'un point d'écran) ;
+  toutes les maquettes s'ouvrent plus haut que cela, et la vitrine de l'accueil aussi : rien n'y bougeait, hors les
+  trains et les bateaux de 1889 à 1937 ;
+- **le fourmillement des rues** : des points qui vont et viennent le long de toutes les voies (110 000 à Paris en
+  1889, 1900 et 1937 ; 48 000 en 1789 ; 11 000 en 1380 ; 2 200 à Lutèce), en tous sens sur les places et les
+  esplanades, moins nombreux la nuit ; en 1937, piétons sur les trottoirs, automobiles à droite, phares la nuit ;
+- **les fumées** des toits (et des gares, des thermes), portées par le vent d'ouest ;
+- **des bateaux** sur la Seine en 1789 et à Lutèce, qui n'en avaient pas ;
+- tout est animé par le processeur graphique : aucun calcul par image ;
+- **reste à décider** : le graphisme des passants, des véhicules et des animaux (« Ce qui reste ouvert »).
+
 
 **Le lot du 28 novembre, fusionné dans `main` le jour même (pull request n° 26)** — les passants dans toutes les
 maquettes :
@@ -67,9 +86,10 @@ jardins du Cours-la-Reine, la rive droite et la rue de Paris, le Vieux Paris, le
 Debilly, l'Esplanade des Invalides, les colonies du Trocadéro, le palais de l'Optique, le Globe céleste, le trottoir
 roulant et les entrées du métro. Un curseur montre le montage de l'Exposition, du 1er janvier 1897 au 19 juillet 1900.
 Le déploiement Docker (`Dockerfile`, `DEPLOIEMENT.md`) sert les six maquettes, `1937.html` compris (il manquait
-jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue. Tout cela
-est fusionné dans `main` (pull requests n° 24, le 24 novembre 2026, n° 25, le 27 novembre, et n° 26, le 28 novembre)
-et en ligne : rien n'attend plus sur une branche.
+jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue, et la vue
+d'ensemble vit : fourmillement des rues, fumées, bateaux. Tout cela est fusionné dans `main` (pull requests n° 24, le
+24 novembre 2026, n° 25, le 27 novembre, n° 26, le 28 novembre, et n° 27, le 21 décembre) et en ligne : rien n'attend
+plus sur une branche.
 
 **Ce qui a été fait, maquette par maquette, et ce qui reste ouvert**
 1. **Paris 1900, finitions** — *faites le 22 novembre*, sauf la dernière :
@@ -319,8 +339,48 @@ et en ligne : rien n'attend plus sur une branche.
      nord) ; un outil de contrôle, `tools/passants.mjs` (`npm run passants`) ; résultats en tête de « Pour reprendre
      le travail ».
 
+7. **La vue d'ensemble vivante** — *fait le 21 décembre* :
+   - *le mécanisme* (`src/lointain.js`, commun) : `fourmillement` — une nappe de points dont chacun parcourt une
+     corde droite (début, fin, phase, vitesse, écart à l'axe) : tout le mouvement est dans le programme de sommets,
+     rien n'est recalculé par image ; `panaches` — huit bouffées par source, qui montent, dérivent et se fondent ;
+     `vieLointaine` assemble les deux et tient leurs réglages (taille des points : deux points d'écran au moins ;
+     apparition entre 650 et 1 500 m de l'œil ; temps accéléré de une à trois fois selon la hauteur de vue ; part des
+     points montrés selon l'heure ; brume) ;
+   - *les voies* : en 1889, 1900 et 1937, les rues de la base (`lointain`, `src/p1889/ville.js` ; en 1937, les arêtes
+     du réseau de la circulation, sans véhicules sur les voies où l'on ne roule pas) ; en 1789, les rues du plan de
+     Verniquet (`lointain89`, `src/p1789/city.js`) ; à Lutèce, les voies du plan (`src/lutece/ville.js`) ; en 1380,
+     où le tracé des rues n'est pas dans les données, elles sont lues dans la trame des passants
+     (`voiesDeLaTrame` : la direction où l'on va le plus loin sans obstacle, et moins de seize mètres en travers) ;
+   - *les lieux ouverts* (places, esplanades, jardins) : lus de même dans la trame fine par l'application
+     (`src/p1789/app.js`) — c'est ce qui met la foule sur le Champ-de-Mars de 1889, 1900 et 1937 ;
+   - *les bateaux* : le code de 1380 est sorti de `src/life.js` vers `src/barques.js`, qui reçoit le cadre et la
+     mesure de l'eau ; Paris 1789 et Lutèce l'appellent depuis leur monde (`barques`) ;
+   - *vérifié* : une vérification de plus par suite (points, fumées, bouts des trajets hors des bâtiments et de
+     l'eau, temps accéléré, nuit), et les bateaux en 1789 et à Lutèce ; résultats en tête de « Pour reprendre le
+     travail ».
+
 **Pour reprendre le travail** (notes techniques)
-- *État au 28 novembre 2026* : le lot des passants est fusionné dans `main` (pull request n° 26, fusion demandée le
+- *La vie vue de loin, réglages* : dans `src/lointain.js` — palettes `PIETONS` et `VEHICULES` ; taille minimale
+  (`uMin`, 2 points d'écran) ; distances d'apparition (`uLoin`) ; accélération du temps (`dist / 1000`, entre 1 et 3,
+  dans `vieLointaine`) ; fumées : `PAR` bouffées, grossies jusqu'à deux fois et demie vues de trois kilomètres
+  (`loin`), teinte `gris` (0,24 pour le charbon de 1889 à 1937, 0,56 ailleurs) et `opacite`. Par maquette : `pas`
+  (mètres de voie par point), `max`, part des `vehicules`, vitesses. État lisible dans la page : `app.loin.etat()`.
+  Une maquette nouvelle : donner `lointain(app)` → `{ voies, fumees, … }` à son monde, et `barques` si elle a un fleuve.
+- *État au 21 décembre 2026* : le lot « vue d'ensemble » est fusionné dans `main` (pull request n° 27, fusion
+  demandée le 21 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la
+  pull request ; l'une d'elles (Lutèce) a d'abord échoué avant tout test, à l'installation du navigateur, sur un
+  dépôt de paquets Microsoft de la machine de GitHub qui répondait « 403 », et a réussi à la relance : cela peut se
+  reproduire au hasard (remède possible, non appliqué : retirer cette source apt avant l'installation, dans
+  `.github/workflows/tests.yml`). Vérifié en local
+  sur la version finale : toits : 1, Paris 1380 : 118, Paris 1789 : 60, Lutèce : 44, Paris 1889 : 59, Paris 1900 : 72,
+  Paris 1937 : 58, accueil : 21 ; aucun échec — les six suites de maquette lancées ensemble, la suite « accueil »
+  seule ensuite (lancée avec les autres, elle dépasse un délai). Toutes les suites ignorent désormais
+  l'avertissement « GPU stall due to ReadPixels », que le rendu logiciel émet quand un test lit l'image (les suites de
+  1889 à 1937 le faisaient déjà). En rendu logiciel, la suite « accueil » prend une douzaine de minutes au lieu de dix :
+  cent mille points de plus à dessiner par image, ce qu'une carte graphique ne sent pas. Rien n'est en cours. La
+  question du graphisme des passants, des véhicules et des animaux attend la réponse du demandeur (« Ce qui reste
+  ouvert »).
+- *État au 28 novembre 2026* (lot précédent) : le lot des passants est fusionné dans `main` (pull request n° 26, fusion demandée le
   28 novembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la pull
   request. Vérifié en local sur la version finale : `npm test` — toits : 1, Paris 1380 : 117, Paris 1789 : 58, Lutèce : 42, Paris 1889 : 58, Paris
   1900 : 71, Paris 1937 : 57, accueil : 21, aucun échec ; `npm run passants` — aucun point bâti sans passants, dans
@@ -527,6 +587,18 @@ l'échelle de l'état réalisé (voir « Ce qui reste ouvert »).
 proposée. **Décidé** : l'été 1975, sans curseur ; puis la maquette a été abandonnée, l'étude gardée pour mémoire.
 
 ## Ce qui reste ouvert
+
+- **Graphisme des passants, des véhicules et des animaux** (question posée le 21 décembre 2026, en attente de
+  réponse) : aujourd'hui tout est modelé par le code (`src/people.js` : boîtes et tubes, deux niveaux de détail,
+  balancement des membres dans le programme de sommets ; costumes peints dans un atlas par époque, `src/figures.js`,
+  `src/p1789/figures.js`, `src/p1889/figures.js`, `src/p1937/figures.js` ; automobiles de 1937 dans
+  `src/p1937/autos.js`). Trois voies proposées : (1) rester dans le code et raffiner — silhouettes par époque, vraie
+  marche (genoux, bras), accessoires, plus de véhicules et d'animaux — ce qui garde les pages autonomes et légères ;
+  (2) importer des modèles 3D (glTF) avec leurs animations, cuites en textures pour pouvoir en afficher des milliers
+  — plus beau de près, mais il faut trouver ou faire faire des modèles en costume d'époque, sous licence claire, et
+  les pages s'alourdissent ; (3) un mélange : le code pour la foule, des modèles pour quelques véhicules marquants.
+  Recommandé : commencer par (1). À préciser avec le demandeur : la distance qui compte (à pied ou en survol), le
+  style voulu (figurine de maquette ou réalisme), les époques prioritaires, et s'il peut fournir des modèles.
 
 Ce sont des limites connues, documentées dans le panneau « Sources » des pages ; aucune ne bloque. Presque toutes
 dépendent de sources qu'on ne peut pas lire d'ici : archive.org, Gallica, le Cnum et fr.wikipedia.org sont refusés par

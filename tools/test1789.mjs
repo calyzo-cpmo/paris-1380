@@ -9,7 +9,8 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--use
 const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(120000);       // en rendu logiciel, une image de la maquette coûte plus d'une seconde
 const errors = [];
-page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
+// (le rendu logiciel signale par un avertissement chaque lecture de l'image par le test : il est ignoré, comme dans les suites de 1889 à 1937)
+page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) errors.push(m.type() + ': ' + m.text().slice(0, 300)); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)));
 await page.goto('file://' + join(root, 'dist/1789.html') + '#shot');
 await page.waitForFunction(() => window.__ready === true || window.__failed, null, { timeout: 300000 });
@@ -124,6 +125,22 @@ await frames(70);
 check('habitants, hors de la ville dense (Gros-Caillou, Chaillot) : la foule est là aussi, jusqu’au mur des Fermiers généraux, dans la rue ; ni dans les bâtiments, ni dans l’eau',
   [fb.invalides, fb.chaillot].every((o) => o.n > 250 && o.dansTrame === 0 && o.bati === 0 && o.eau === 0 && o.horsVoie === 0 && o.marche > 0.6 * o.n), JSON.stringify([fb.invalides, fb.chaillot]));
 check('habitants, au bout du faubourg Saint-Antoine : là où les rues se font rares, des passants, pas une cohue (la foule suit la surface des voies)', fb.trone.n > 15 && fb.trone.n < 250 && fb.trone.bati === 0 && fb.trone.horsVoie === 0 && fb.rues < 0.05 && fb.trone.chemin > 0, JSON.stringify([fb.trone, fb.rues, fb.chemins]));
+// ---------- la vie vue de loin (src/lointain.js) et les bateaux de la Seine (src/barques.js)
+const vl = await page.evaluate(() => { const a = window.__app;
+  const L = a.loin, F = L.fourmis, T = a.terrain, G = F.points.geometry.attributes, o = L.etat(), g0 = { ...a.rig.goal };
+  // un échantillon de points : les deux bouts de leur trajet sont dans la rue — ni dans un bâtiment, ni dans l'eau (hors des ponts)
+  let n = 0, bati = 0, eau = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { const x = A.getX(i), z = A.getZ(i); n++; if (a.footAt(x, z)) bati++; if (T.wetAt(x, z) > 0.6 && !a.deck.has(a.deckKey(x, z))) eau++; }
+  const voir = (dist, h) => { a.setHour(h); a.rig.goal = { ...g0, dist }; a.rig.cur = { ...a.rig.goal }; const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
+    return { dt: +(F.uniforms.uT.value - t0).toFixed(2), part: +F.uniforms.uPart.value.toFixed(2), phares: F.uniforms.uPhares.value, fumee: +L.panaches.uniforms.uOpacite.value.toFixed(2), min: +F.uniforms.uMin.value.toFixed(1) }; };
+  const pres = voir(300, 10.5), loin = voir(3000, 10.5), nuit = voir(3000, 23); a.setHour(10.5);
+  const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
+  a.ui.goHome(); return r; });
+await frames(70);
+check('la vie vue de loin : des dizaines de milliers de points vont et viennent le long des rues du plan de Verniquet et sur les places, des fumées montent des toits ; ni dans les bâtiments ni dans l’eau ; le temps s’accélère avec la hauteur de vue, la nuit vide les rues',
+  vl.points > 30000 && vl.km > 400 && vl.fumees > 500 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2, JSON.stringify(vl));
+const bq = await page.evaluate(() => { const a = window.__app, B = a.barques, T = a.terrain, p0 = B.etat(); for (let i = 0; i < 40; i++) { a.time += 0.25; a.emit('frame', 0.25); } const p1 = B.etat();
+  return { n: p1.length, eau: p1.filter((p) => T.wetAt(p[0], p[1]) > 0.5).length, bouge: p1.filter((p, i) => Math.hypot(p[0] - p0[i][0], p[1] - p0[i][1]) > 3).length, groupe: B.group.parent === a.bati }; });
+check('bateaux : une quarantaine en route sur la Seine, tous dans l’eau, en mouvement', bq.n >= 25 && bq.eau === bq.n && bq.bouge > 0.8 * bq.n && bq.groupe, JSON.stringify(bq));
 
 // ---------- repères : recalage, fiches, édifices pas encore modelés
 const rp = await page.evaluate(() => { const a = window.__app, P = (id) => a.ui.byId.get(id), nd = P('notre-dame'), f = a.footAt(nd.x, nd.z); return { nd: [Math.round(nd.x), Math.round(nd.z)], surEmprise: !!(f && f.reel), haut: f ? Math.round(f.top) : 0, absents: a.places.filter((p) => p.absent).map((p) => p.id), hv: !!P('hotel-de-ville') && !P('hotel-de-ville').absent, louvre: !P('louvre').absent, cats: [...new Set(a.places.map((p) => p.cat))].length }; });
