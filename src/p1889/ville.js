@@ -180,7 +180,7 @@ export function lointain(app) {
     const gare = e.k === 'g'; if (!gare && r() > 0.03) return; if (app.v89.ecartes && app.v89.ecartes.has(n)) return;
     const c = centroid(e.rings[0]); fumees.push(c[0], T.height(c[0], c[1]) + e.h + 1.5, c[1], gare ? 2.6 : 1);
   });
-  const o = { voies, fumees, gris: 0.24, sol: (x, z) => app.heightAt(x, z), max: app.mobile ? 24000 : 110000, pas: app.mobile ? 50 : 12 };
+  const o = { voies, fumees, gris: 0.24, sol: (x, z) => app.heightAt(x, z), pas: 48, pasPlaces: 24 };      // un point pour 48 m de rue, un pour 24 m de trajet sur les esplanades
   return ANNEE >= 1937
     ? { ...o, trottoirs: true, vehicules: 0.32, vVehicule: [5.5, 10], phares: true, teintes: { vehicules: [[26, 26, 28], [34, 32, 30], [96, 28, 26], [38, 58, 44], [70, 72, 76], [150, 146, 136], [44, 84, 60]] } }
     : { ...o, vehicules: 0.1 };

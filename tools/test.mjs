@@ -63,7 +63,7 @@ const vl = await page.evaluate(() => { const a = window.__app, L = a.loin, F = L
   let n = 0, hors = 0; for (let i = 0; i < G.position.count; i += Math.ceil(G.position.count / 3000)) for (const A of [G.position, G.aFin]) { n++; if (!P.nav(A.getX(i), A.getZ(i))) hors++; }
   const t0 = F.uniforms.uT.value; for (let i = 0; i < 10; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
   return { ...o, n, hors, dt: +(F.uniforms.uT.value - t0).toFixed(2), dist: Math.round(a.rig.cur.dist), groupe: L.group.parent === a.bati, visible: F.points.visible }; });
-check('la vie vue de loin : des milliers de points vont et viennent dans les rues (ce qui fait moins de seize mètres de large dans la trame des passants), des fumées prennent le relais de celles des cheminées', vl.points > 8000 && vl.cordes > 4000 && vl.fumees > 300 && vl.hors < 0.02 * vl.n && vl.dt >= 0.99 && vl.groupe && vl.visible, JSON.stringify(vl));
+check('la vie vue de loin : 2 750 points fins vont et viennent dans les rues (ce qui fait moins de seize mètres de large dans la trame des passants), des fumées prennent le relais de celles des cheminées', vl.points === 2750 && vl.cordes > 4000 && vl.fumees > 300 && vl.hors < 0.02 * vl.n && vl.dt >= 0.99 && vl.groupe && vl.visible, JSON.stringify(vl));
 
 // ---------- vue d'ensemble : noms des grands lieux, pastilles pour tous les autres
 await overview(); await frames(5);

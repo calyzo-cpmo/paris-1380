@@ -137,8 +137,8 @@ const vl = await page.evaluate(() => { const a = window.__app;
   const r = { ...o, n, bati, eau, pres, loin, nuit, groupe: L.group.parent === a.bati, visible: F.points.visible && L.panaches.points.visible };
   a.rig.goal = g0; a.rig.cur = { ...g0 }; for (let i = 0; i < 4; i++) { a.rig.update(0.1); a.time += 0.1; a.emit('frame', 0.1); }
   return r; });
-check('la vie vue de loin : des points vont et viennent le long des voies et sur le forum, la fumée des foyers et des thermes ; ni dans les maisons ni dans l’eau ; le temps s’accélère avec la hauteur de vue, la nuit vide les rues',
-  vl.points > 1500 && vl.km > 25 && vl.fumees > 150 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min >= 2, JSON.stringify(vl));
+check('la vie vue de loin : quelques centaines de points fins vont et viennent le long des voies et sur le forum, la fumée des foyers et des thermes ; ni dans les maisons ni dans l’eau ; le temps s’accélère avec la hauteur de vue, la nuit vide les rues',
+  vl.rues > 400 && vl.rues < 800 && vl.places > 10 && vl.km > 25 && vl.fumees > 150 && vl.groupe && vl.visible && vl.bati < 0.03 * vl.n && vl.eau < 0.02 * vl.n && Math.abs(vl.pres.dt - 1) < 0.02 && Math.abs(vl.loin.dt - 3) < 0.05 && vl.loin.part > 0.95 && vl.nuit.part < 0.3 && vl.nuit.fumee < vl.loin.fumee && vl.loin.min === 1.5, JSON.stringify(vl));
 const bq = await page.evaluate(() => { const a = window.__app, B = a.barques, T = a.terrain, p0 = B.etat(); for (let i = 0; i < 40; i++) { a.time += 0.25; a.emit('frame', 0.25); } const p1 = B.etat();
   return { n: p1.length, eau: p1.filter((p) => T.wetAt(p[0], p[1]) > 0.5).length, bouge: p1.filter((p, i) => Math.hypot(p[0] - p0[i][0], p[1] - p0[i][1]) > 3).length, groupe: B.group.parent === a.bati }; });
 check('barques : une vingtaine en route sur le fleuve, toutes dans l’eau, en mouvement', bq.n >= 15 && bq.eau === bq.n && bq.bouge > 0.8 * bq.n && bq.groupe, JSON.stringify(bq));

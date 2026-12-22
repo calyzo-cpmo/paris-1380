@@ -133,7 +133,7 @@ export function lointain89(app) {
   const voies = [], fumees = [], r = mulberry32(1789);
   for (const v of rues()) if (v.pts.length > 1) cordes(v.pts, /^(Boulevard|Boulevart|Quai|Cours|Avenue|Place|Chemin|Route)/i.test(v.nom) ? 5.5 : 2.7, voies);
   for (const f of app.foot) { if (!f.reel || r() > 0.04) continue; const c = centroid(f.ring); fumees.push(c[0], f.top + 1.2, c[1], 1); }
-  return { voies: degager(voies, (x, z) => !app.footAt(x, z)), fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.08, pas: app.mobile ? 40 : 10, max: app.mobile ? 12000 : 48000 };
+  return { voies: degager(voies, (x, z) => !app.footAt(x, z)), fumees, sol: (x, z) => app.heightAt(x, z), vehicules: 0.08, pas: 53, pasPlaces: 27 };
 }
 
 export async function buildCity89(app, step) {
