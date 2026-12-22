@@ -236,7 +236,12 @@ Raccourcis : `/` recherche d'un lieu, `N` nord en haut, `O` vue d'ensemble, `M` 
   hauteur connue (Invalides, Panthéon, Notre-Dame, Saint-Sulpice, Opéra, Institut, Saint-Augustin, la Trinité,
   Saint-Vincent-de-Paul, colonnes Vendôme et de Juillet, obélisque), l'Arc de triomphe est bâti entier, le Sacré-Cœur
   est montré en chantier. Les passants sont en costumes de 1889 : blouse bleue, redingote et haut-de-forme, canotier,
-  robe à tournure, fantassin en pantalon garance.
+  robe à tournure, fantassin en pantalon garance. De près, ce sont des **figurines propres à l'époque**, modelées par
+  le code (aucun fichier 3D) : épaules, bras et jambes arrondis, tête et chevelure, et pour chacun sa coiffure
+  (casquette, haut-de-forme, melon, feutre, canotier, chapeau de curé, képi ; chignon, chapeau à fleurs, voile de
+  deuil, cornette), sa silhouette (blouse, veston, redingote, soutane, tablier ; jupe ronde ou jupe à tournure) et,
+  une fois sur deux, son accessoire (canne du bourgeois, panier de la marchande, ombrelle de l'élégante, ouverte de
+  jour ; fusil du fantassin). Paris 1900 reçoit les mêmes.
 - **Édifices publics** : l'Hôtel-Dieu, rebâti de 1866 à 1877 au nord du parvis, occupe tout son îlot de 1900 — corps
   sur le parvis et sur le quai, pavillons de malades de part et d'autre d'une cour-jardin à galeries, chapelle au fond ;
   les maisons que l'atlas de Vasserot dessinait là sont écartées. Les autres édifices gardent le volume des données, et
@@ -445,6 +450,7 @@ tools/test_accueil.mjs       test de la page d'accueil : écran d'accueil (vitri
 tools/test_toits.mjs         contrôle géométrique des toits de 1789, sans navigateur : l'aire de chaque toit égale celle de son emprise, cours déduites
 tools/tourshots.mjs          planches-contact des parcours commentés (contrôle des cadrages)
 tools/passants.mjs           contrôle des passants, maquette par maquette (npm run passants) : une grille de points sur toute la carte, le compte des passants à chacun, et les quartiers bâtis où il n'y a personne
+tools/planche.mjs            planche des figurines d'une maquette (npm run planche -- 1889 dossier pair) : les huit costumes d'hommes et de femmes, de face, de dos et de profil, hors de la foule
 tools/og.mjs                 images de partage (og:image) de chaque maquette, 1200 × 630, dans dist/og/
 .github/workflows/tests.yml  intégration continue : construction, pages de dist/ à jour, tests des six maquettes en parallèle
 tools/multishot.mjs          plusieurs captures de contrôle en un seul chargement
@@ -462,7 +468,7 @@ src/walls.js, monuments.js   enceintes, portes, Bastille, Louvre, Notre-Dame, Pa
 src/landscape.js             arbres, haies, bosquets, vergers, croix de chemin, bateaux à quai, fumées, moulins à vent
 src/lointain.js              la vie vue de loin, commune aux six maquettes : fourmillement des rues et fumées, en deux nappes de points animées par le processeur graphique ; cordes des rues, voies et lieux ouverts lus dans une trame de marche
 src/barques.js               bateaux en route sur le fleuve (Paris 1380, Paris 1789, Lutèce) : la maquette donne son cadre et sa mesure de l'eau
-src/people.js                personnages articulés instanciés : foule mobile, cavaliers, charrettes, bêtes, figurants ; deux niveaux de détail ; la foule au-delà de la trame fine (règle lue à la demande, par dalles : rues, chemins, jardins) et sa densité là où les rues sont rares (commun à toutes les pages)
+src/people.js                personnages articulés instanciés : foule mobile, cavaliers, charrettes, bêtes, figurants ; deux niveaux de détail ; pièces de costume (un seul maillage porte tous les chapeaux, basques, jupes et accessoires d'une époque, chaque personnage ne montre que les siens) ; la foule au-delà de la trame fine (règle lue à la demande, par dalles : rues, chemins, jardins) et sa densité là où les rues sont rares (commun à toutes les pages)
 src/figures.js               atlas peint des visages et des costumes
 src/interiors.js             générateurs d'intérieurs (nef, grande salle, tour) et conduite de la visite
 src/interior_kit.js          matières, vitraux, voûtes d'ogives, arcades et mobilier des intérieurs
@@ -530,6 +536,7 @@ src/p1889/tour.js            la tour de 300 mètres et son chantier : treillis, 
 src/p1889/expo.js            palais de l'Exposition et du Trocadéro, sol du Champ-de-Mars
 src/p1889/monuments.js       silhouettes des monuments : dômes, tours, flèches, colonnes, Arc de triomphe, Sacré-Cœur en chantier, Halles, palais de l'Industrie
 src/p1889/figures.js         visages et costumes de 1889
+src/p1889/figurines.js       le corps des passants de 1889 et de 1900, modelé par le code : silhouettes, coiffures, jupes, accessoires (pièces de costume de src/people.js) ; silhouettes de loin
 src/body1900.html            page Paris 1900 (mêmes styles ; curseur du montage de l'Exposition)
 src/p1900/main.js            page Paris 1900 : le moteur de Paris 1889 sur data/paris1900.json
 src/p1900/expo.js            Exposition de 1900 (remplace src/p1889/expo.js à l'assemblage) : Champ-de-Mars, palais de l'Électricité, Grande Roue, Grand et Petit Palais, pylônes du pont Alexandre-III

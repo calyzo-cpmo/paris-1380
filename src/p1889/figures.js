@@ -37,8 +37,9 @@ function costume(P, r, X, Y, row, v) {
   const plis = () => { folds(P, r, X, waist - 40, G1, long ? 30 : 20); const g = c.createLinearGradient(0, waist - 16, 0, waist + 22); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(X, waist - 16, S, 38); };
   const ombre = (x, y, w, h, a = 0.18) => { c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(X + x, y, w, h); };
   const clair = (x, y, w, h, a = 0.16) => { c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(X + x, y, w, h); };
-  const gilet = (col, bas = waist + 20) => fixed(P, rectFn(X + 104, G0 + 6, 48, bas - G0 - 6), col);
-  const revers = () => { ombre(88, G0, 14, waist - G0 + 20); ombre(154, G0, 14, waist - G0 + 20); };
+  // gilet vu dans l'ouverture en pointe de la veste ; revers : un pan plus sombre de chaque côté, liseré clair
+  const gilet = (col, bas = waist + 20) => fixed(P, (q) => { q.beginPath(); q.moveTo(X + 92, G0); q.lineTo(X + 164, G0); q.lineTo(X + 144, bas); q.lineTo(X + 112, bas); q.closePath(); q.fill(); }, col);
+  const revers = (bas = waist + 20) => { for (const s of [-1, 1]) { const x = X + 128; c.fillStyle = 'rgba(0,0,0,0.24)'; c.beginPath(); c.moveTo(x + s * 36, G0); c.lineTo(x + s * 58, G0); c.lineTo(x + s * 30, bas - 50); c.lineTo(x + s * 16, bas); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + s * 58, G0); c.lineTo(x + s * 30, bas - 50); c.lineTo(x + s * 16, bas); c.stroke(); } };
   // col blanc et cravate (ou plastron) : le haut de la chemise entre les revers
   const cravate = (col) => { neck(P, X, G0 + 2); fixed(P, rectFn(X + 112, G0 + 2, 32, 22), LINEN); fixed(P, (q) => { q.beginPath(); q.moveTo(X + 120, G0 + 22); q.lineTo(X + 136, G0 + 22); q.lineTo(X + 132, G0 + 70); q.lineTo(X + 124, G0 + 70); q.closePath(); q.fill(); }, col); };
   const tablier = (col, y0 = waist + 8, x0 = 80, w = 96) => { fixed(P, rectFn(X + x0, y0, w, G1 - y0), col); ombre(x0, y0, 3, G1 - y0, 0.14); ombre(x0 + w - 3, y0, 3, G1 - y0, 0.14); };
@@ -90,6 +91,8 @@ function costume(P, r, X, Y, row, v) {
 }
 
 export const makeFigureAtlas1889 = (scale = 1) => makeAtlas(scale, HOMMES, FEMMES, costume, 1889);
+// Les corps que ces costumes habillent : chapeaux, basques, jupes à tournure (src/p1889/figurines.js).
+export { figurines } from './figurines.js';
 // Part des cavaliers et des voitures à cheval dans la foule (src/people.js) : toute la circulation de 1889.
 export const ATTELAGES = 1;
 

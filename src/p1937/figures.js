@@ -98,6 +98,9 @@ export const makeFigureAtlas1889 = (scale = 1) => makeAtlas(scale, HOMMES, FEMME
 // En 1937, l'automobile a remplacé la plupart des chevaux : les dernières voitures de livraison à cheval roulent sur la
 // chaussée, parmi les automobiles (src/p1937/circulation.js) ; il n'y a plus de cavaliers ni d'attelages parmi les passants.
 export const ATTELAGES = 0;
+// Les figurines de 1889 (src/p1889/figurines.js : hauts-de-forme, jupes à tournure) ne sont pas celles de 1937 : les
+// passants de l'Exposition de 1937 gardent, pour l'heure, le corps commun à toutes les maquettes (src/people.js).
+export const figurines = null;
 
 const pick = (r, a) => a[(r() * a.length) | 0];
 const BLEUS = [[60, 84, 132], [72, 96, 146], [54, 74, 116], [86, 104, 140]];                                      // toile bleue, plus ou moins délavée
