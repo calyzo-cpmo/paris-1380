@@ -25,7 +25,7 @@ comment améliorer le graphisme des piétons, des véhicules et des animaux. La 
 dans `main` le jour même (pull request n° 27) : le site en ligne la reçoit ; la seconde attend une décision (voir « Ce
 qui reste ouvert », graphisme). Le demandeur a ensuite trouvé les points trop nombreux vus de loin, et a tranché sur
 quatre planches de comparaison : **le quart dans les rues, la moitié sur les esplanades, des points plus fins**
-(pull request n° 28).
+(pull request n° 28, fusionnée dans `main` le 22 décembre 2026 : le site en ligne la reçoit).
 
 ## Où on en est et la suite (21 décembre 2026)
 
@@ -92,8 +92,8 @@ roulant et les entrées du métro. Un curseur montre le montage de l'Exposition,
 Le déploiement Docker (`Dockerfile`, `DEPLOIEMENT.md`) sert les six maquettes, `1937.html` compris (il manquait
 jusqu'au 24 novembre). Dans les six maquettes, les passants vont sur toute la carte, autour du point de vue, et la vue
 d'ensemble vit : fourmillement des rues, fumées, bateaux. Tout cela est fusionné dans `main` (pull requests n° 24, le
-24 novembre 2026, n° 25, le 27 novembre, n° 26, le 28 novembre, et n° 27, le 21 décembre) et en ligne : rien n'attend
-plus sur une branche.
+24 novembre 2026, n° 25, le 27 novembre, n° 26, le 28 novembre, n° 27, le 21 décembre, et n° 28, le 22 décembre) et
+en ligne : rien n'attend plus sur une branche.
 
 **Ce qui a été fait, maquette par maquette, et ce qui reste ouvert**
 1. **Paris 1900, finitions** — *faites le 22 novembre*, sauf la dernière :
@@ -375,10 +375,10 @@ plus sur une branche.
   pour revenir en arrière ou doser autrement, ne toucher qu'à `pas`, `pasPlaces` et `uMin`. Les planches de
   comparaison se refont en posant `uPart` (part des points montrés) et `uMin` à la main dans la page avant une capture.
   Une maquette nouvelle : donner `lointain(app)` → `{ voies, fumees, … }` à son monde, et `barques` si elle a un fleuve.
-- *État au 21 décembre 2026, après l'arbitrage sur la densité* : le réglage choisi par le demandeur (le quart dans
-  les rues, la moitié sur les esplanades, points plus fins) est commité et poussé sur `claude/quirky-cannon-dyrmo7`
-  (pull request n° 28, en brouillon : à fusionner dans `main` pour que le site en ligne le reçoive ; d'ici là, le site
-  montre la première version, plus dense). Vérifié en local sur la version finale : toits : 1, Paris 1380 : 118,
+- *État au 22 décembre 2026, après l'arbitrage sur la densité* : le réglage choisi par le demandeur (le quart dans
+  les rues, la moitié sur les esplanades, points plus fins) est fusionné dans `main` (pull request n° 28, fusion
+  demandée le 22 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur
+  la pull request, du premier coup. Vérifié en local sur la version finale : toits : 1, Paris 1380 : 118,
   Paris 1789 : 60, Lutèce : 44, Paris 1889 : 59, Paris 1900 : 72, Paris 1937 : 58, accueil : 21 ; aucun échec. Rien
   n'est en cours. Restent trois questions au demandeur sur le graphisme des passants, des véhicules et des animaux :
   le style, la priorité, et s'il peut fournir des modèles 3D (« Ce qui reste ouvert »).
