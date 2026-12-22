@@ -29,12 +29,12 @@ quatre planches de comparaison : **le quart dans les rues, la moitié sur les es
 
 **Repris le 22 décembre 2026**, sur la réponse du demandeur à la question du graphisme — « figurines soignées, 1889
 d'abord, piétons, sans fichiers externes » : les passants de 1889 (et de 1900, qui partage leurs costumes) sont
-refaits en **figurines propres à l'époque**, modelées par le code. C'est fait (point 8), dans la pull request n° 29,
-**en brouillon : à relire par le demandeur, à fusionner sur sa demande** — rien n'est en ligne avant la fusion.
+refaits en **figurines propres à l'époque**, modelées par le code. C'est fait (point 8), et fusionné dans `main`
+le jour même à la demande du demandeur (pull request n° 29) : le site en ligne le reçoit.
 
 ## Où on en est et la suite (22 décembre 2026)
 
-**Le lot du 22 décembre, dans la pull request n° 29 (brouillon, pas encore fusionnée)** — les figurines de 1889 :
+**Le lot du 22 décembre, fusionné dans `main` le jour même (pull request n° 29)** — les figurines de 1889 :
 - **le constat** : les six maquettes partageaient le corps des passants de 1380 (chaperon, cotte, chausses, souliers
   pointus) ; seul l'atlas peint changeait d'une époque à l'autre. Un Parisien de 1889 était un homme médiéval
   repeint : chapeau sans relief, pas de jupe en cloche, la même silhouette pour tous ;
@@ -55,12 +55,14 @@ refaits en **figurines propres à l'époque**, modelées par le code. C'est fait
   inchangé ;
 - **le coût** : 1 443 triangles par homme et 1 435 par femme vus de près (554 et 454 avant). Vue rapprochée chargée
   (170 figurines détaillées) : 313 000 triangles de foule au lieu de 148 000, dans une image de 2,4 millions — 7 %
-  de plus. Sur un téléphone, le détail s'arrête à 71 m au lieu de 95 ;
-- **la suite, à arbitrer par le demandeur** (ordre proposé) : (1) relire les planches et la page, fusionner ;
-  (2) les figurines de 1937 (tenues des années 1930 : même méthode, un fichier `src/p1937/figurines.js`) ;
-  (3) les véhicules — attelages de 1889 et de 1900 (fiacre, omnibus, charrette), puis automobiles de 1937 ;
-  (4) les animaux (chevaux d'abord : ils portent cavaliers et attelages) ; (5) les autres époques (1789, 1380,
-  Lutèce). Rien de cela n'est commencé.
+  de plus. Sur un téléphone, le détail s'arrête à 71 m au lieu de 95. Mesuré en rendu logiciel seulement : la
+  fluidité sur un vrai téléphone reste à constater par le demandeur (si elle baisse, réduire `portee`) ;
+- **la suite, à arbitrer par le demandeur** (ordre proposé, non confirmé — lui poser la question avant de
+  commencer) : (1) les figurines de 1937 (tenues des années 1930 : même méthode, un fichier
+  `src/p1937/figurines.js`) ; (2) les véhicules — attelages de 1889 et de 1900 (fiacre, omnibus, charrette), puis
+  automobiles de 1937 ; (3) les animaux (chevaux d'abord : ils portent cavaliers et attelages) ; (4) les autres
+  époques (1789, 1380, Lutèce). Autre ordre possible : finir 1889 (attelages, chevaux) avant de changer d'époque.
+  Rien de cela n'est commencé.
 
 **Le lot du 21 décembre, fusionné dans `main` le jour même (pull request n° 27)** — la vue d'ensemble vivante, dans
 les six maquettes :
@@ -397,7 +399,7 @@ en ligne : rien n'attend plus sur une branche.
      l'eau, temps accéléré, nuit), et les bateaux en 1789 et à Lutèce ; résultats en tête de « Pour reprendre le
      travail ».
 
-8. **Les figurines de 1889** — *fait le 22 décembre, pull request n° 29 en brouillon* :
+8. **Les figurines de 1889** — *fait le 22 décembre* :
    - *le mécanisme* (`src/people.js`) : le genre d'un sommet (`aKind`) porte, en plus de sa base (0 couleur, 1 tissu,
      2 visage), un masque des colonnes de costume qui le montrent et une condition :
      `piece(base, colonnes, condition)` = base + 4 × masque (8 bits) + 1 024 × condition. Le programme de sommets
@@ -426,12 +428,12 @@ en ligne : rien n'attend plus sur une branche.
   (`capCol` le fait) ; deux tubes qui se raccordent doivent se recouvrir (l'un entre dans l'autre), sinon le jour
   passe entre leurs pans. Coût à tenir : autour de 1 400 triangles par figurine de près, 100 de loin ; la portée du
   détail est dans `People.update` (`hi2`, 95 m, les trois quarts sur téléphone : `portee`).
-- *État au 22 décembre 2026, figurines* : le lot est poussé sur la branche `claude/quirky-cannon-dyrmo7`, pull request
-  n° 29 **en brouillon** — à fusionner quand le demandeur l'aura relue (procédure : la passer « prête », fusion en un
-  seul commit, vérifier le déploiement des pages et la suite « Tests » sur `main`). Vérifié en local sur la version
-  finale : toits : 1, Paris 1380 : 118, Paris 1789 : 60, Lutèce : 44, Paris 1889 : 61, Paris 1900 : 74,
-  Paris 1937 : 59, accueil : 21 ; aucun échec ; `npm run passants` : aucun quartier bâti sans passants. Rien n'est en
-  cours.
+- *État au 22 décembre 2026, figurines* : le lot est fusionné dans `main` (pull request n° 29, fusion demandée le
+  22 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la pull
+  request, du premier coup. Vérifié en local sur la version finale : toits : 1, Paris 1380 : 118, Paris 1789 : 60,
+  Lutèce : 44, Paris 1889 : 61, Paris 1900 : 74, Paris 1937 : 59, accueil : 21 ; aucun échec ; `npm run passants` :
+  aucun quartier bâti sans passants. Rien n'est en cours. Pour un nouveau lot : repartir de `main` sur la branche
+  de travail, et demander d'abord au demandeur quel lot il veut (« la suite, à arbitrer », en tête de ce fichier).
 - *La vie vue de loin, réglages* : dans `src/lointain.js` — palettes `PIETONS` et `VEHICULES` ; taille minimale
   (`uMin`, 1,5 point d'écran) ; distances d'apparition (`uLoin`) ; accélération du temps (`dist / 1000`, entre 1 et 3,
   dans `vieLointaine`) ; fumées : `PAR` bouffées, grossies jusqu'à deux fois et demie vues de trois kilomètres
