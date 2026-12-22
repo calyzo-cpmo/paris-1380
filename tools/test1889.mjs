@@ -122,6 +122,20 @@ const co = await page.evaluate(() => { const a = window.__app, P = a.people, cv 
   return { kepi: px(7, 0, 20), haut: px(1, 0, 20), canotier: px(5, 0, 20), garance: px(7, 0, 600), bonnet: px(1, 1, 20), soldat: F.outfit(r, 'man', 'guard'), soeur: F.outfit(r, 'robe', 'monk'), meme: P.outfit === a.monde.figures(true).outfit || typeof P.outfit === 'function' }; });
 check('costumes de 1889 : képi et pantalon garance du fantassin, haut-de-forme noir, canotier de paille, bonnet blanc', co.kepi[0] > 140 && co.kepi[1] < 80 && co.garance[0] > 140 && co.garance[1] < 80 && co.haut[0] < 70 && co.haut[2] < 70 && co.canotier[0] > 180 && co.canotier[2] < 180 && co.bonnet[0] > 200 && co.bonnet[2] > 190, JSON.stringify(co));
 check('costumes : le fantassin en capote, la sœur de charité en cornette', co.soldat.v[0] === 7 && co.soldat.col[2] > co.soldat.col[0] && co.soeur.v[0] === 5 && co.soeur.v[1] === 1 && co.soeur.v[2] === 7, JSON.stringify([co.soldat, co.soeur]));
+// ---------- figurines : le corps des passants de 1889, et les pièces de costume que chacun montre (src/p1889/figurines.js)
+const fg = await page.evaluate(() => { const a = window.__app, P = a.people;
+  // même lecture du genre des sommets que le shader (src/people.js) : base + 4 × masque des costumes + 1024 × condition
+  const vu = (k, col, visage, jour) => { if (k < 0) return col === 7; const cond = Math.floor(k / 1024), masque = Math.floor((k - cond * 1024) / 4), pair = visage % 2 === 0, ouverte = pair && jour; if (masque && !((masque >> col) & 1)) return false; return cond === 0 || (cond === 1 ? pair : cond === 2 ? !pair : cond === 3 ? ouverte : !ouverte); };
+  const compte = (geo, col, visage, jour) => { const k = geo.getAttribute('aKind').array; let n = 0; for (let i = 0; i < k.length; i += 3) if (vu(k[i], col, visage, jour)) n++; return n; };
+  const T = (g) => g.getAttribute('position').count / 3, H = P.hiGeos.man, F = P.hiGeos.robe, huit = [0, 1, 2, 3, 4, 5, 6, 7];
+  const g0 = { ...a.rig.goal }, voir = (h) => { a.setHour(h); a.rig.goal = { x: -3990, z: -640, dist: 60, az: 0.6, el: 0.35 }; a.rig.cur = { ...a.rig.goal }; for (let i = 0; i < 3; i++) { a.rig.update(0.05); a.time += 0.05; a.emit('frame', 0.05); } return P.mat.userData.soleil.value; };
+  const jour = voir(10.5), nuit = voir(23); a.setHour(10.5); a.rig.goal = g0; a.rig.cur = { ...g0 }; a.rig.update(0.05); a.emit('frame', 0.05);
+  return { tris: [T(H), T(F), T(P.hiGeos.rider), T(P.geos.man), T(P.geos.robe)], hommes: huit.map((c) => compte(H, c, 1, true)), femmes: huit.map((c) => compte(F, c, 1, true)), canne: compte(H, 1, 0, true) - compte(H, 1, 1, true),
+    panier: compte(F, 1, 0, true) - compte(F, 1, 1, true), ombrelle: [compte(F, 3, 0, true), compte(F, 3, 0, false), compte(F, 3, 1, true)], jour, nuit, portee: P.portee }; });
+check('figurines de 1889 : un corps propre à l’époque, qui porte tous les costumes ; chaque passant n’en montre qu’un (casquette, haut-de-forme, melon, feutre, canotier, chapeau de curé ou képi ; jupe ronde ou jupe à tournure), le prêtre le moins (pas de jambes sous la soutane)',
+  fg.tris[0] > 1100 && fg.tris[0] < 1700 && fg.tris[1] > 1100 && fg.tris[1] < 1700 && fg.tris[2] > 1000 && fg.hommes.every((n) => n > 500 && n < 800) && fg.femmes.every((n) => n > 500 && n < 800) && Math.min(...fg.hommes) === fg.hommes[6] && new Set(fg.hommes).size >= 4 && fg.tris[3] < 200 && fg.tris[4] < 200, JSON.stringify(fg));
+check('figurines : un bourgeois sur deux a sa canne, une marchande sur deux son panier ; une élégante sur deux ouvre son ombrelle, de jour seulement (la nuit, elle a le bras le long du corps, comme les autres)',
+  fg.canne > 10 && fg.panier > 30 && fg.ombrelle[0] > fg.ombrelle[1] && fg.ombrelle[1] === fg.ombrelle[2] && fg.jour === 1 && fg.nuit === 0 && fg.portee === 1, JSON.stringify([fg.canne, fg.panier, fg.ombrelle, fg.jour, fg.nuit, fg.portee]));
 
 // ---------- calque « origine du bâti »
 const ca = await page.evaluate(() => { const a = window.__app, b = document.getElementById('btn-calque'), S = a.statuts, $ = (id) => document.getElementById(id);

@@ -12,6 +12,8 @@ const W = [1, 1, 1], L0 = [0, 0, 0];
 
 // Constructeur de maillage. Chaque sommet porte un « membre » [balancement, hauteur du pivot, part de teinte],
 // des coordonnées d'atlas et un genre : 0 couleur unie, 1 vêtement, 2 visage, -1 accessoire réservé aux sergents.
+// Une pièce de costume propre à certains personnages ajoute à ce genre 4 × masque + 1024 × condition (voir piece) :
+// le maillage porte alors tous les chapeaux, toutes les basques, et chaque personnage ne montre que les siens.
 export class Mesh3 {
   constructor() { this.pos = []; this.nor = []; this.col = []; this.lim = []; this.uv = []; this.knd = []; }
   vert(p, n, col, lim, uv, kind) { this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.col.push(col[0], col[1], col[2]); this.lim.push(lim[0], lim[1], lim[2]); this.uv.push(uv ? uv[0] : 0, uv ? uv[1] : 0); this.knd.push(kind || 0); }
@@ -37,7 +39,9 @@ export class Mesh3 {
     }
   }
   // Tube à sections elliptiques : anneaux {c, u, v} (point = c + u·cos θ + v·sin θ), ombrage lissé.
-  // o : col, lim, a0/a1 (arc), uv(i, t) → [u, v], kind (nombre ou fonction (i, j) → genre), col2(i, j) couleur par facette, caps (1 fin, 2 début).
+  // o : col, lim, a0/a1 (arc), uv(i, t) → [u, v], kind (nombre ou fonction (i, j) → genre), col2(i, j) couleur par facette, caps (1 fin, 2 début),
+  // pente (l'ombrage suit aussi le profil du tube : une épaule, un fond de chapeau, une jupe en cloche prennent la lumière par le dessus),
+  // sauf(i, j) : facettes laissées de côté (pour les peindre autrement d'un second passage).
   tube(rings, seg, o = {}) {
     const a0 = o.a0 ?? -Math.PI, a1 = o.a1 ?? Math.PI, col = o.col || W, lim = o.lim || L0;
     const P = [], N = [];
@@ -51,7 +55,16 @@ export class Mesh3 {
       }
       P.push(ps); N.push(ns);
     }
+    const tour = Math.abs(a1 - a0 - 2 * Math.PI) < 1e-6;                    // tour complet : pas de pli à la couture
+    if (o.pente) for (let i = 0; i < rings.length; i++) for (let j = 0; j <= seg; j++) {
+      const a = P[Math.max(0, i - 1)][j], b = P[Math.min(rings.length - 1, i + 1)][j], c = P[i][j > 0 ? j - 1 : tour ? seg - 1 : 0], d = P[i][j < seg ? j + 1 : tour ? 1 : seg], n = N[i][j];
+      const px = b[0] - a[0], py = b[1] - a[1], pz = b[2] - a[2], tx = d[0] - c[0], ty = d[1] - c[1], tz = d[2] - c[2];
+      let nx = ty * pz - tz * py, ny = tz * px - tx * pz, nz = tx * py - ty * px; const l = Math.hypot(nx, ny, nz);
+      if (l < 1e-9) continue;                                            // anneau réduit à un point : la normale du tour est gardée
+      const sg = nx * n[0] + ny * n[1] + nz * n[2] < 0 ? -1 / l : 1 / l; N[i][j] = [nx * sg, ny * sg, nz * sg];
+    }
     for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) {
+      if (o.sauf && o.sauf(i, j)) continue;
       const a = P[i][j], b = P[i][j + 1], c = P[i + 1][j + 1], d = P[i + 1][j], na = N[i][j], nb = N[i][j + 1], nc = N[i + 1][j + 1], nd = N[i + 1][j];
       const k = typeof o.kind === 'function' ? o.kind(i, j) : o.kind || 0, cc = o.col2 ? o.col2(i, j) : col;
       const ua = o.uv && k > 0 ? o.uv(i, j / seg, j) : null, ub = o.uv && k > 0 ? o.uv(i, (j + 1) / seg, j + 1) : null, uc = o.uv && k > 0 ? o.uv(i + 1, (j + 1) / seg, j + 1) : null, ud = o.uv && k > 0 ? o.uv(i + 1, j / seg, j) : null;
@@ -64,7 +77,8 @@ export class Mesh3 {
     const capAt = (idx, sign) => {
       const g = rings[idx], ps = P[idx], ax = [g.u[1] * g.v[2] - g.u[2] * g.v[1], g.u[2] * g.v[0] - g.u[0] * g.v[2], g.u[0] * g.v[1] - g.u[1] * g.v[0]], l = Math.hypot(ax[0], ax[1], ax[2]) || 1, n = [(ax[0] / l) * sign, (ax[1] / l) * sign, (ax[2] / l) * sign];
       // bouchon : couleur propre si capCol est donné, sinon même étoffe que le tube
-      const k = o.capCol || typeof o.kind !== 'number' ? 0 : o.kind, cc = o.capCol || col, cl = o.capCol ? L0 : lim, uv = k > 0 && o.uv ? o.uv(idx, 0.5, 0) : null;
+      // (une pièce de costume garde son masque : le bouchon se cache avec elle)
+      const kn = typeof o.kind === 'number' ? o.kind : 0, k = o.capCol ? kn - (kn % 4) : kn, cc = o.capCol || col, cl = o.capCol ? L0 : lim, uv = k > 0 && o.uv ? o.uv(idx, 0.5, 0) : null;
       for (let j = 0; j < seg; j++) { const a = ps[j], b = ps[j + 1]; this.vert(g.c, n, cc, cl, uv, k); this.vert(sign > 0 ? a : b, n, cc, cl, uv, k); this.vert(sign > 0 ? b : a, n, cc, cl, uv, k); }
     };
     if ((o.caps || 0) & 1) capAt(rings.length - 1, 1);
@@ -79,6 +93,11 @@ export class Mesh3 {
     return g;
   }
 }
+
+// Genre d'une pièce de costume : base (0 uni, 1 vêtement, 2 visage) ; colonnes : les costumes (colonnes de l'atlas,
+// 0 à 7) qui la portent, tous si la liste est vide ; condition : 0 toujours, 1 visages pairs, 2 visages impairs,
+// 3 visages pairs et de jour (l'ombrelle ouverte), 4 le contraire de 3 (le bras qui, sinon, la tiendrait).
+export const piece = (base, colonnes = [], condition = 0) => base + 4 * colonnes.reduce((s, c) => s | (1 << c), 0) + 1024 * condition;
 
 // anneau horizontal (tour de taille) : face avant en θ = 0
 const ringY = (y, rx, rz, ox = 0, oz = 0) => ({ c: [ox, y, oz], u: [0, 0, rz], v: [rx, 0, 0] });
@@ -238,14 +257,19 @@ function cartHi() {
 // Balancement des membres dans le vertex shader ; teinte d'instance limitée à l'étoffe par le masque de l'atlas.
 function peopleMaterial(map) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, map });
+  mat.userData.soleil = { value: 1 };      // 1 de jour, 0 la nuit : les ombrelles se ferment
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSoleil = mat.userData.soleil;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aLimb;\nattribute vec2 aAnim;\nattribute float aKind;\nattribute vec4 aVar;\nvarying float vKind;\nvarying vec3 vTint;\nvarying float vTintW;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 aLimb;\nattribute vec2 aAnim;\nattribute float aKind;\nattribute vec4 aVar;\nuniform float uSoleil;\nvarying float vKind;\nvarying vec3 vTint;\nvarying float vTintW;')
       .replace('#include <uv_vertex>', `#include <uv_vertex>
-        vKind = aKind;
+        // genre du sommet : base + 4 × masque des costumes + 1024 × condition (voir piece)
+        float kq = max(aKind, 0.0), kCond = floor(kq / 1024.0 + 0.001); kq -= kCond * 1024.0;
+        float kMasque = floor(kq / 4.0 + 0.001), kBase = aKind < -0.5 ? aKind : kq - kMasque * 4.0;
+        vKind = kBase;
         #ifdef USE_MAP
-          if (aKind > 1.5) vMapUv += vec2(aVar.z * ${A.TW.toFixed(5)}, -aVar.w * ${A.FACE_H.toFixed(5)});
-          else if (aKind > 0.5) vMapUv += vec2(aVar.x * ${A.TW.toFixed(5)}, -aVar.y * ${A.GARM_H.toFixed(5)});
+          if (kBase > 1.5) vMapUv += vec2(aVar.z * ${A.TW.toFixed(5)}, -aVar.w * ${A.FACE_H.toFixed(5)});
+          else if (kBase > 0.5) vMapUv += vec2(aVar.x * ${A.TW.toFixed(5)}, -aVar.y * ${A.GARM_H.toFixed(5)});
         #endif`)
       .replace('#include <color_vertex>', 'vColor = color;\nvTintW = aLimb.z;\n#ifdef USE_INSTANCING_COLOR\n vTint = instanceColor.xyz;\n#else\n vTint = vec3(1.0);\n#endif')
       .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
@@ -254,7 +278,14 @@ function peopleMaterial(map) {
         vec2 dd = transformed.yz - vec2(aLimb.y, 0.0);
         transformed.yz = vec2(aLimb.y, 0.0) + vec2(dd.x * cs - dd.y * sn, dd.x * sn + dd.y * cs);
         transformed.y += abs(sin(aAnim.x)) * 0.022 * aAnim.y;
-        if (aKind < -0.5 && abs(aVar.x - 7.0) > 0.5) transformed = vec3(0.0);`);
+        // pièces de costume : cachées (ramenées à un point) chez les personnages qui ne les portent pas
+        bool cache = aKind < -0.5 && abs(aVar.x - 7.0) > 0.5;
+        if (kMasque > 0.5 && mod(floor((kMasque + 0.5) / exp2(floor(aVar.x + 0.5))), 2.0) < 0.5) cache = true;
+        if (kCond > 0.5) {
+          bool pair = mod(floor(aVar.z + 0.5), 2.0) < 0.5, ouverte = pair && uSoleil > 0.5;
+          if (kCond < 1.5 ? !pair : kCond < 2.5 ? pair : kCond < 3.5 ? !ouverte : ouverte) cache = true;
+        }
+        if (cache) transformed = vec3(0.0);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vKind;\nvarying vec3 vTint;\nvarying float vTintW;')
       .replace('#include <map_fragment>', `#ifdef USE_MAP
@@ -265,7 +296,7 @@ function peopleMaterial(map) {
           diffuseColor.rgb *= mix(vec3(1.0), vTint, vTintW);
         #endif`);
   };
-  mat.customProgramCacheKey = () => 'people-v2';
+  mat.customProgramCacheKey = () => 'people-v3';
   return mat;
 }
 
@@ -469,7 +500,8 @@ export class People {
   // pour marcher au-delà de cette trame, nav.hors (x, z) → 0 | 1 | 2 et nav.campagne (voir etendre) ;
   // atlas : visages et costumes ; outfit : choix du costume ; noBeasts : pas de bêtes en liberté ; groundCell : maille du sol ;
   // density : part de la foule habituelle (une petite ville a moins de passants) ; attelages : part des cavaliers et des
-  // voitures à cheval (1 par défaut ; moins quand l'automobile les a remplacés).
+  // voitures à cheval (1 par défaut ; moins quand l'automobile les a remplacés) ; figurines : () → { pres { man, robe,
+  // rider, cart }, loin { man, robe } }, les maillages d'une époque qui ne porte plus le chaperon (src/p1889/figurines.js).
   constructor(app, opts = {}) {
     this.app = app; this.r = mulberry32(2024); this.enabled = true; this.first = true; this.frame = 0;
     this.outfit = opts.outfit || outfit; this.density = opts.density || 1;
@@ -493,8 +525,11 @@ export class People {
     this.blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, color: 0x000000, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.group = new THREE.Group(); app.scene.add(this.group);
     const q = app.mobile ? 0.3 : 1, qa = q * (opts.attelages ?? 1);
-    this.geos = { man: manGeo(), robe: robeGeo(), beast: beastGeo(), rider: riderGeo(), cart: cartGeo(), sheep: sheepGeo() };
-    this.hiGeos = { man: manHi(), robe: robeHi(), rider: riderHi(), cart: cartHi() };
+    const fig = opts.figurines ? opts.figurines() : {}, loin = fig.loin || {}, pres = fig.pres || {};
+    // des figurines propres à l'époque portent tous leurs costumes : sur un téléphone, on les montre d'un peu moins loin
+    this.portee = fig.pres && app.mobile ? 0.75 : 1;
+    this.geos = { man: loin.man || manGeo(), robe: loin.robe || robeGeo(), beast: beastGeo(), rider: riderGeo(), cart: cartGeo(), sheep: sheepGeo() };
+    this.hiGeos = { man: pres.man || manHi(), robe: pres.robe || robeHi(), rider: pres.rider || riderHi(), cart: pres.cart || cartHi() };
     this.pools = [
       new Pool(this, 'man', Math.round(2400 * q), { scale: [0.94, 1.08], kids: 0.07, speed: [1.1, 1.6], probe: 1.7, side: 1.3, stride: 4.6, amp: 0.55, idle: 0.1, blob: [0.36, 0.3], share: 0.5, hiCap: 500 }),
       new Pool(this, 'robe', Math.round(1700 * q), { scale: [0.9, 1.03], kids: 0.05, speed: [0.85, 1.25], probe: 1.7, side: 1.3, stride: 5.0, amp: 0.5, idle: 0.14, blob: [0.38, 0.34], share: 0.36, hiCap: 400 }),
@@ -553,7 +588,7 @@ export class People {
     if (this.group.visible !== show) this.group.visible = show;
     if (!show) { this.count = 0; return; }
     const cx = walk ? rig.walk.x : rig.target.x, cz = walk ? rig.walk.z : rig.target.z;
-    const R = walk ? 250 : clamp(dist * 0.8, 170, 520), cam = app.camera.position, hi2 = (walk ? 80 : 95) ** 2;
+    const R = walk ? 250 : clamp(dist * 0.8, 170, 520), cam = app.camera.position, hi2 = ((walk ? 80 : 95) * this.portee) ** 2;
     // après un saut (fiche, visite guidée, entrée à pied), la foule se reforme d'emblée autour du nouveau point
     const fresh = this.first || Math.hypot(cx - this.lastX, cz - this.lastZ) > 70; this.lastX = cx; this.lastZ = cz;
     // densité visée : un passant pour ~26 m² de voie (les rues couvrent environ un cinquième de la ville), moins la nuit
@@ -574,7 +609,7 @@ export class People {
     let n = 0, near = 0;
     for (const p of this.pools) { p.update(dt, cx, cz, R, Math.round(want * p.o.share), fresh, cam, hi2); n += p.active; near += p.near || 0; }
     if (this.frame++ % 4 === 0 || this.first) for (const s of this.statics) s.update(cam, hi2);
-    this.blobMat.opacity = 0.14 + 0.3 * app.sky.day;
+    this.blobMat.opacity = 0.14 + 0.3 * app.sky.day; this.mat.userData.soleil.value = app.sky.day > 0.5 ? 1 : 0;
     this.count = n; this.near = near; this.first = false;
   }
 
@@ -598,3 +633,5 @@ export class People {
 }
 
 export { CLOTH, DRESS, WOOL, CATTLE, HABITS, RICH, cartGeo };
+// Outils de maillage, pour les figurines d'une autre époque : anneaux, coordonnées d'atlas, cheval et voiture.
+export const CORPS = { ringY, uu, vGarm, vHead, vHose, vFace, TW, C, SKIN, SHOE, DARKC, WOODC, W, L0, horseHi, cartBody };

@@ -27,7 +27,42 @@ qui reste ouvert », graphisme). Le demandeur a ensuite trouvé les points trop 
 quatre planches de comparaison : **le quart dans les rues, la moitié sur les esplanades, des points plus fins**
 (pull request n° 28, fusionnée dans `main` le 22 décembre 2026 : le site en ligne la reçoit).
 
-## Où on en est et la suite (21 décembre 2026)
+**Repris le 22 décembre 2026**, sur la réponse du demandeur à la question du graphisme — « figurines soignées, 1889
+d'abord, piétons, sans fichiers externes » : les passants de 1889 (et de 1900, qui partage leurs costumes) sont
+refaits en **figurines propres à l'époque**, modelées par le code. C'est fait (point 8), et fusionné dans `main`
+le jour même à la demande du demandeur (pull request n° 29) : le site en ligne le reçoit.
+
+## Où on en est et la suite (22 décembre 2026)
+
+**Le lot du 22 décembre, fusionné dans `main` le jour même (pull request n° 29)** — les figurines de 1889 :
+- **le constat** : les six maquettes partageaient le corps des passants de 1380 (chaperon, cotte, chausses, souliers
+  pointus) ; seul l'atlas peint changeait d'une époque à l'autre. Un Parisien de 1889 était un homme médiéval
+  repeint : chapeau sans relief, pas de jupe en cloche, la même silhouette pour tous ;
+- **le choix du demandeur** : des figurines soignées (pas du réalisme), 1889 d'abord, les piétons d'abord, aucun
+  fichier 3D externe — tout reste dans le code, les pages restent autonomes ;
+- **ce qui est fait** (`src/p1889/figurines.js`) : un corps propre à l'époque — épaules et bras arrondis, mains,
+  jambes de pantalon et bottines, tête à calotte, chevelure, nuque ; pour les hommes, casquette, haut-de-forme,
+  melon, feutre, canotier, chapeau de curé ou képi, et blouse, veston, redingote, capote, soutane ou tablier
+  d'artisan ; pour les femmes, chignon, petit chapeau, chapeau à fleurs, toque et voile de deuil, cornette ou
+  canotier, et jupe ronde ou jupe à tournure ; une fois sur deux, l'accessoire : canne du bourgeois, panier de la
+  marchande et de la bonne, ombrelle de l'élégante (ouverte de jour ; la nuit, le bras retombe) ; le fantassin
+  porte son fusil. Cavaliers et cochers ont le même buste et les mêmes chapeaux ; de loin, les silhouettes
+  gardent le chapeau et la tournure. Les costumes peints sont retouchés (gilet en pointe, revers) ;
+- **le mécanisme** (`src/people.js`, commun) : un seul maillage par silhouette porte toutes les pièces de costume
+  d'une époque, et chaque passant ne montre que les siennes (voir « Pour reprendre le travail ») — la foule reste
+  dessinée en quelques appels, quel que soit le nombre de costumes ;
+- **Paris 1900** reçoit les mêmes figurines (même module) ; **1937, 1789, 1380 et Lutèce** gardent le corps commun,
+  inchangé ;
+- **le coût** : 1 443 triangles par homme et 1 435 par femme vus de près (554 et 454 avant). Vue rapprochée chargée
+  (170 figurines détaillées) : 313 000 triangles de foule au lieu de 148 000, dans une image de 2,4 millions — 7 %
+  de plus. Sur un téléphone, le détail s'arrête à 71 m au lieu de 95. Mesuré en rendu logiciel seulement : la
+  fluidité sur un vrai téléphone reste à constater par le demandeur (si elle baisse, réduire `portee`) ;
+- **la suite, à arbitrer par le demandeur** (ordre proposé, non confirmé — lui poser la question avant de
+  commencer) : (1) les figurines de 1937 (tenues des années 1930 : même méthode, un fichier
+  `src/p1937/figurines.js`) ; (2) les véhicules — attelages de 1889 et de 1900 (fiacre, omnibus, charrette), puis
+  automobiles de 1937 ; (3) les animaux (chevaux d'abord : ils portent cavaliers et attelages) ; (4) les autres
+  époques (1789, 1380, Lutèce). Autre ordre possible : finir 1889 (attelages, chevaux) avant de changer d'époque.
+  Rien de cela n'est commencé.
 
 **Le lot du 21 décembre, fusionné dans `main` le jour même (pull request n° 27)** — la vue d'ensemble vivante, dans
 les six maquettes :
@@ -42,7 +77,8 @@ les six maquettes :
 - **les fumées** des toits (et des gares, des thermes), portées par le vent d'ouest ;
 - **des bateaux** sur la Seine en 1789 et à Lutèce, qui n'en avaient pas ;
 - tout est animé par le processeur graphique : aucun calcul par image ;
-- **reste à décider** : le graphisme des passants, des véhicules et des animaux (« Ce qui reste ouvert »).
+- le graphisme des passants, des véhicules et des animaux, laissé alors en question, est tranché depuis : voir le
+  lot du 22 décembre, ci-dessus.
 
 
 **Le lot du 28 novembre, fusionné dans `main` le jour même (pull request n° 26)** — les passants dans toutes les
@@ -363,7 +399,41 @@ en ligne : rien n'attend plus sur une branche.
      l'eau, temps accéléré, nuit), et les bateaux en 1789 et à Lutèce ; résultats en tête de « Pour reprendre le
      travail ».
 
+8. **Les figurines de 1889** — *fait le 22 décembre* :
+   - *le mécanisme* (`src/people.js`) : le genre d'un sommet (`aKind`) porte, en plus de sa base (0 couleur, 1 tissu,
+     2 visage), un masque des colonnes de costume qui le montrent et une condition :
+     `piece(base, colonnes, condition)` = base + 4 × masque (8 bits) + 1 024 × condition. Le programme de sommets
+     compare le masque à la colonne de costume du passant (`aVar.x`) et replie au point zéro les sommets qui ne sont
+     pas à lui. Conditions : 1, visages de rang pair ; 2, impair ; 3, pair et de jour ; 4, le contraire de 3 (le bras
+     qui pend quand l'ombrelle est fermée). `uSoleil` (1 de jour, 0 la nuit) est tenu par `People.update` ;
+   - *les maillages* (`src/p1889/figurines.js`) : `homme()`, `femme()`, `cavalier()`, `voiture()` de près,
+     `hommeLoin()`, `femmeLoin()` de loin ; aides `tube` (ombrage qui suit le profil : option `pente` de
+     `Mesh3.tube`), `membre`, `tete`, `bras`, `bord`, `calotte`, `nappe` ; la disposition de l'atlas des costumes
+     n'a pas changé (les tests en lisent des points) ;
+   - *le branchement* : `monde.figures()` rend `figurines` (une fonction → `{ pres: { man, robe, rider, cart },
+     loin: { man, robe } }`) ; `People` prend ces maillages à la place du corps commun. `src/p1937/figures.js`
+     exporte `figurines = null` : Paris 1937 garde le corps commun ;
+   - *vérifié* : deux vérifications de plus en 1889 et en 1900 (chaque costume ne montre que ses pièces, le prêtre
+     n'a pas de jambes sous la soutane, canne, panier, ombrelle ouverte de jour seulement), une en 1937 (corps
+     commun gardé) ; planches `npm run planche`.
+
 **Pour reprendre le travail** (notes techniques)
+- *Figurines, pour continuer* : voir une planche — `npm run planche -- 1889 /tmp/planche pair` (douze images : hommes
+  et femmes, costumes 0 à 3 et 4 à 7, de face, de dos, de profil ; `pair` montre canne, panier et ombrelle ; ajouter
+  `23` pour la nuit ; `1900` pour l'autre page). Pour une autre époque : écrire `src/pAAAA/figurines.js` sur le modèle
+  de `src/p1889/figurines.js`, l'exporter depuis le `figures.js` de l'époque et le rendre dans `monde.figures()` ;
+  les colonnes de costume sont celles de l'atlas de l'époque (huit par rangée). À savoir : un personnage de cap 0
+  regarde vers +z, et sa main droite est du côté des x négatifs ; le bas de la tuile d'un visage est une ombre de
+  cou (le menton s'arrête au-dessus) ; un tube qui porte un masque doit fermer ses bouts avec le même masque
+  (`capCol` le fait) ; deux tubes qui se raccordent doivent se recouvrir (l'un entre dans l'autre), sinon le jour
+  passe entre leurs pans. Coût à tenir : autour de 1 400 triangles par figurine de près, 100 de loin ; la portée du
+  détail est dans `People.update` (`hi2`, 95 m, les trois quarts sur téléphone : `portee`).
+- *État au 22 décembre 2026, figurines* : le lot est fusionné dans `main` (pull request n° 29, fusion demandée le
+  22 décembre) : le site en ligne le reçoit. Les sept suites de l'intégration continue sont vertes sur la pull
+  request, du premier coup. Vérifié en local sur la version finale : toits : 1, Paris 1380 : 118, Paris 1789 : 60,
+  Lutèce : 44, Paris 1889 : 61, Paris 1900 : 74, Paris 1937 : 59, accueil : 21 ; aucun échec ; `npm run passants` :
+  aucun quartier bâti sans passants. Rien n'est en cours. Pour un nouveau lot : repartir de `main` sur la branche
+  de travail, et demander d'abord au demandeur quel lot il veut (« la suite, à arbitrer », en tête de ce fichier).
 - *La vie vue de loin, réglages* : dans `src/lointain.js` — palettes `PIETONS` et `VEHICULES` ; taille minimale
   (`uMin`, 1,5 point d'écran) ; distances d'apparition (`uLoin`) ; accélération du temps (`dist / 1000`, entre 1 et 3,
   dans `vieLointaine`) ; fumées : `PAR` bouffées, grossies jusqu'à deux fois et demie vues de trois kilomètres
@@ -604,17 +674,13 @@ proposée. **Décidé** : l'été 1975, sans curseur ; puis la maquette a été 
 
 ## Ce qui reste ouvert
 
-- **Graphisme des passants, des véhicules et des animaux** (question posée le 21 décembre 2026, en attente de
-  réponse) : aujourd'hui tout est modelé par le code (`src/people.js` : boîtes et tubes, deux niveaux de détail,
-  balancement des membres dans le programme de sommets ; costumes peints dans un atlas par époque, `src/figures.js`,
-  `src/p1789/figures.js`, `src/p1889/figures.js`, `src/p1937/figures.js` ; automobiles de 1937 dans
-  `src/p1937/autos.js`). Trois voies proposées : (1) rester dans le code et raffiner — silhouettes par époque, vraie
-  marche (genoux, bras), accessoires, plus de véhicules et d'animaux — ce qui garde les pages autonomes et légères ;
-  (2) importer des modèles 3D (glTF) avec leurs animations, cuites en textures pour pouvoir en afficher des milliers
-  — plus beau de près, mais il faut trouver ou faire faire des modèles en costume d'époque, sous licence claire, et
-  les pages s'alourdissent ; (3) un mélange : le code pour la foule, des modèles pour quelques véhicules marquants.
-  Recommandé : commencer par (1). À préciser avec le demandeur : la distance qui compte (à pied ou en survol), le
-  style voulu (figurine de maquette ou réalisme), les époques prioritaires, et s'il peut fournir des modèles.
+- **Graphisme des passants, des véhicules et des animaux** : le demandeur a tranché le 22 décembre 2026 —
+  figurines soignées, 1889 d'abord, les piétons d'abord, sans fichiers externes. Les piétons de 1889 et de 1900 sont
+  faits (point 8). Restent, dans l'ordre proposé et à confirmer par lui : les figurines de 1937 ; les véhicules
+  (attelages de 1889 et de 1900, automobiles de 1937, `src/p1937/autos.js`) ; les animaux ; les figurines de 1789, de
+  1380 et de Lutèce. Tout reste modelé par le code (`src/people.js`, un `figurines.js` par époque ; costumes peints
+  dans l'atlas de chaque époque). Une vraie marche (genoux, coudes) n'est pas faite : les membres se balancent d'une
+  pièce depuis l'épaule et la hanche.
 
 Ce sont des limites connues, documentées dans le panneau « Sources » des pages ; aucune ne bloque. Presque toutes
 dépendent de sources qu'on ne peut pas lire d'ici : archive.org, Gallica, le Cnum et fr.wikipedia.org sont refusés par

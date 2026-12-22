@@ -27,7 +27,8 @@
     "vignettes": "python3 tools/vignettes.py",
     "test:toits": "node tools/test_toits.mjs",
     "test:accueil": "node tools/test_accueil.mjs",
-    "passants": "node tools/passants.mjs"
+    "passants": "node tools/passants.mjs",
+    "planche": "node tools/planche.mjs"
   },
   "license": "SEE LICENSE IN README.md",
   "devDependencies": {
